@@ -65,6 +65,9 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
+        # A tag with a dash (v1.0.0-rc1) makes a pre-release, for testing.
         run: |
-          gh release create "$GITHUB_REF_NAME" reversesync-*.apk SHA256SUMS \
+          pre=''
+          case "$GITHUB_REF_NAME" in *-*) pre='--prerelease' ;; esac
+          gh release create "$GITHUB_REF_NAME" reversesync-*.apk SHA256SUMS $pre \
             --repo "$GITHUB_REPOSITORY" --title "ReverseSync $GITHUB_REF_NAME" --generate-notes
