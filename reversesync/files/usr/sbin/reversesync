@@ -11,7 +11,8 @@
 # Usage: reversesync [run|check|daemon] [-v]
 
 NAME=reversesync
-VERSION=1.0.0
+VERSION=1.0.1
+SELF=$0
 SID_FILE=/var/run/reversesync.sid
 WORK=/tmp/reversesync
 LOCK_DIR=/var/lock/reversesync.lock
@@ -403,17 +404,23 @@ acquire_lock() {
 
 # ----------------------------------------------------------------- daemon ---
 
+# The pass and the pause both run in the background and are waited for:
+# "wait" returns as soon as procd sends SIGTERM, whereas a command in the
+# foreground would delay the signal until it ends (procd then sends SIGKILL
+# after 5 s). The child still running is stopped before leaving.
 daemon_loop() {
-	local i
-	trap 'exit 0' INT TERM
+	local i child=''
+	trap '[ -n "$child" ] && kill "$child" 2>/dev/null; exit 0' INT TERM
 	while :; do
-		"$0" run
+		"$SELF" run </dev/null &
+		child=$!
+		wait "$child"
 		i=$(uci -q get "$NAME.main.interval")
 		case "$i" in ''|*[!0-9]*) i=300 ;; esac
 		[ "$i" -ge 30 ] || i=30
-		# sleep in the background: stopping the service does not wait for it
 		sleep "$i" &
-		wait $!
+		child=$!
+		wait "$child"
 	done
 }
 

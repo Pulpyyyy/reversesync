@@ -20,9 +20,15 @@ jobs:
         with:
           persist-credentials: false
       - name: shellcheck
-        run: shellcheck -s sh -e SC3043,SC1091 reversesync/files/usr/sbin/reversesync reversesync/files/etc/init.d/reversesync tests/test_functions.sh
+        run: shellcheck -s sh -e SC3043,SC1091 reversesync/files/usr/sbin/reversesync reversesync/files/etc/init.d/reversesync tests/*.sh
       - name: Name functions
         run: sh tests/test_functions.sh
+      # The router's shell is BusyBox ash: test the daemon's stop with it too
+      - name: Daemon stops on SIGTERM
+        run: |
+          sudo apt-get install -y -qq busybox >/dev/null
+          sh tests/test_daemon.sh
+          sh tests/test_daemon.sh 'busybox sh'
       - name: Page syntax
         run: node --check reversesync/ui/gl-sdk4-ui-reversesync.common.js
 

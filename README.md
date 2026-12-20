@@ -134,7 +134,7 @@ docker run --rm -v "$PWD/reversesync:/builder/package/reversesync" -v "$PWD/out:
 find out -name 'reversesync-*.apk'
 ```
 
-`sh tests/test_functions.sh` tests the name functions without OpenWrt.
+`sh tests/test_functions.sh` tests the name functions without OpenWrt; `sh tests/test_daemon.sh` checks that the service stops at once when procd stops it.
 
 ## Disclaimer
 
