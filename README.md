@@ -71,7 +71,7 @@ logread -e reversesync
 
 ## Configuration
 
-Settings live in `/etc/config/reversesync`. The page covers the first four; the others are for special cases.
+Settings live in `/etc/config/reversesync`, created at the first install and never replaced by an update. The page covers the first five; the others are for special cases.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -79,6 +79,7 @@ Settings live in `/etc/config/reversesync`. The page covers the first four; the 
 | `dns_server` | *(empty)* | IPv4 address of the DNS server queried for PTR records |
 | `interval` | `300` | Seconds between two passes (30 minimum) |
 | `strip_domain` | `1` | Keep only the short name |
+| `persist` | `1` | Reinstall after a firmware upgrade (see [Firmware upgrades](#firmware-upgrades)) |
 | `source` (list) | `ptr` | Name sources, in order (see below) |
 | `url`, `token`, `zone` (list) | | Technitium HTTP API, for the `reservation`, `lease` and `dns` sources |
 | `router_url` | `https://127.0.0.1` | Admin API of the router |
@@ -102,18 +103,27 @@ Settings live in `/etc/config/reversesync`. The page covers the first four; the 
 - It only calls two admin API functions: `clients.get_list` and `clients.set_info` (name and icon of a client).
 - Any device on the LAN can choose its own DHCP host name, which your DNS server may publish. Names are therefore filtered before they reach the admin panel: control characters, quotes, backticks, commas, backslashes, `&`, `<` and `>` are removed, and the length is capped at 32.
 - DNS lookups are plain PTR queries to the server you set. No data leaves your network.
+- The only connection outside your network is the reinstall after a firmware upgrade (option `persist`): it downloads the latest release from this repository over HTTPS, as the install commands do, and checks its SHA-256 against the release's checksum file. Turn the option off to reinstall by hand instead.
 - The router's self-signed HTTPS certificate is not checked: keep `router_url` on the router itself (`127.0.0.1`).
 - The page's backend (`/usr/lib/oui-httpd/rpc/reversesync`) runs fixed commands only: no value sent by the page is passed to a shell. It is reachable only with an admin session, like every other page of the admin panel.
 
 ## Firmware upgrades
 
-A firmware upgrade removes packages installed by hand, even with "Keep Settings". Your settings in `/etc/config/reversesync` are kept: reinstall the package after the upgrade with the commands of [Install](#install).
+A firmware upgrade removes packages installed by hand, even with "Keep Settings". With "Keep Settings", your settings in `/etc/config/reversesync` are kept, and ReverseSync reinstalls itself:
+
+1. While the option **Reinstall after a firmware upgrade** (`persist`, on by default) is on, the service keeps a small script in `/etc/uci-defaults/99-reversesync-restore`, and `/lib/upgrade/keep.d/reversesync` adds it to the backup that the upgrade restores.
+2. At every boot, the router runs the scripts of `/etc/uci-defaults`. When ReverseSync is installed, this one does nothing and stays for the next upgrade.
+3. At the first boot after an upgrade, ReverseSync is missing: in the background, the script waits for the network, downloads the latest release from GitHub (the links of [Install](#install)), checks its SHA-256 and installs it. It tries once a minute for an hour, then again at the next boot. `logread -e reversesync` shows the result.
+
+Without "Keep Settings", or with the option off, reinstall the package by hand with the commands of [Install](#install).
 
 ## Uninstall
 
 ```sh
 apk del reversesync
 ```
+
+Your settings stay in `/etc/config/reversesync` for a later install: delete that file to forget them.
 
 ## Coming from technitium-sync
 

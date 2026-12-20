@@ -1,0 +1,67 @@
+#!/bin/sh
+# ReverseSync: reinstall after a firmware upgrade (option "persist").
+#
+# The service copies this file to /etc/uci-defaults/99-reversesync-restore
+# while the option is on, and /lib/upgrade/keep.d/reversesync puts that copy
+# in the backup that a firmware upgrade with "Keep Settings" restores. A
+# firmware upgrade removes packages installed by hand, but not this copy.
+#
+# At every boot, /etc/init.d/boot sources the files of /etc/uci-defaults and
+# deletes those that succeed. This one always ends with "exit 1": it stays
+# there for the next upgrade.
+#
+# - ReverseSync installed (normal boot): nothing to do.
+# - ReverseSync missing (first boot after a firmware upgrade): a background
+#   job waits for the network, downloads the latest release from GitHub,
+#   checks its SHA-256 and installs it. The settings in
+#   /etc/config/reversesync were kept by the upgrade.
+
+[ -x /usr/sbin/reversesync ] && exit 1
+
+if [ "$REVERSESYNC_RESTORE" != job ]; then
+	# Sourced during boot: start the job and let the boot go on
+	REVERSESYNC_RESTORE=job /bin/sh /etc/uci-defaults/99-reversesync-restore \
+		</dev/null >/dev/null 2>&1 &
+	exit 1
+fi
+
+URL=https://github.com/Pulpyyyy/reversesync/releases/latest/download
+DIR=/tmp/reversesync-restore
+
+fetch() {
+	if command -v curl >/dev/null 2>&1; then
+		curl -fsSL --connect-timeout 20 --max-time 300 -o "$1" "$URL/$1"
+	else
+		uclient-fetch -q -T 60 -O "$1" "$URL/$1"
+	fi
+}
+
+# One try a minute for an hour: the network, then the package manager (the
+# firmware may be reinstalling its own plugins) need time after an upgrade.
+# Without success, the next boot tries again.
+tries=0
+while [ "$tries" -lt 60 ]; do
+	tries=$((tries + 1))
+	sleep 60
+	# Installed by hand in the meantime
+	[ -x /usr/sbin/reversesync ] && exit 0
+	if ! mkdir -p "$DIR" || ! cd "$DIR"; then
+		continue
+	fi
+	rm -f reversesync.apk reversesync.apk.sha256
+	if ! fetch reversesync.apk || ! fetch reversesync.apk.sha256; then
+		continue
+	fi
+	if ! sha256sum -c reversesync.apk.sha256 >/dev/null 2>&1; then
+		logger -t reversesync "restore: checksum mismatch on the downloaded package, not installed"
+		continue
+	fi
+	if apk add --allow-untrusted ./reversesync.apk >/dev/null 2>&1; then
+		logger -t reversesync "restore: reinstalled after the firmware upgrade"
+		cd / && rm -rf "$DIR"
+		exit 0
+	fi
+done
+logger -t reversesync "restore: reinstall after the firmware upgrade failed, install it by hand"
+cd / && rm -rf "$DIR"
+exit 1

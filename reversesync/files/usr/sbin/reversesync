@@ -11,7 +11,7 @@
 # Usage: reversesync [run|check|daemon] [-v]
 
 NAME=reversesync
-VERSION=1.0.1
+VERSION=1.0.2
 SELF=$0
 SID_FILE=/var/run/reversesync.sid
 WORK=/tmp/reversesync

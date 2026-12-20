@@ -56,6 +56,7 @@ end
     @out string   dns_server     DNS server queried for PTR records
     @out number   interval       seconds between two passes
     @out bool     strip_domain   short name without the domain
+    @out bool     persist        reinstall after a firmware upgrade
     @out bool     running        the daemon is running
     @in-example:  {"jsonrpc":"2.0","id":1,"method":"call","params":["","reversesync","get_config",{}]}
 --]]
@@ -66,6 +67,7 @@ function M.get_config()
         dns_server = c:get(NAME, "main", "dns_server") or "",
         interval = tonumber(c:get(NAME, "main", "interval")) or 300,
         strip_domain = c:get(NAME, "main", "strip_domain") ~= "0",
+        persist = c:get(NAME, "main", "persist") ~= "0",
         running = service_running()
     }
 end
@@ -79,6 +81,7 @@ end
     @in string   dns_server
     @in number   interval        30 minimum
     @in bool     strip_domain
+    @in bool     persist
     @out number  ?err_code       -1: value refused
     @out string  ?err_msg
 --]]
@@ -105,6 +108,9 @@ function M.set_config(params)
     end
     if params.strip_domain ~= nil then
         c:set(NAME, "main", "strip_domain", params.strip_domain and "1" or "0")
+    end
+    if params.persist ~= nil then
+        c:set(NAME, "main", "persist", params.persist and "1" or "0")
     end
     if params.enabled ~= nil then
         c:set(NAME, "main", "enabled", params.enabled and "1" or "0")

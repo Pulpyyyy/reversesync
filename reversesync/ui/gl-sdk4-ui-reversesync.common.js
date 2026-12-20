@@ -31,6 +31,8 @@ module.exports = (function () {
 			dns: "DNS server (IPv4)",
 			interval: "Seconds between passes (30 minimum)",
 			strip: "Short name (“nas” instead of “nas.domain.lan”)",
+			persist: "Reinstall after a firmware upgrade",
+			persist_desc: "A firmware upgrade removes packages installed by hand. At the first boot after it, ReverseSync downloads its latest release from GitHub and reinstalls itself. The settings are kept by the upgrade either way.",
 			apply: "Apply",
 			simulation: "Simulation",
 			sim_desc: "Shows the devices that would be renamed, without changing anything.",
@@ -63,6 +65,8 @@ module.exports = (function () {
 			dns: "Serveur DNS (IPv4)",
 			interval: "Secondes entre deux passages (30 au minimum)",
 			strip: "Nom court (« nas » au lieu de « nas.domaine.lan »)",
+			persist: "Réinstaller après une mise à jour du firmware",
+			persist_desc: "Une mise à jour du firmware supprime les paquets installés à la main. Au premier démarrage qui suit, ReverseSync télécharge sa dernière version sur GitHub et se réinstalle. Les réglages sont conservés par la mise à jour dans tous les cas.",
 			apply: "Appliquer",
 			simulation: "Simulation",
 			sim_desc: "Montre les appareils qui seraient renommés, sans rien modifier.",
@@ -95,6 +99,8 @@ module.exports = (function () {
 			dns: "DNS-Server (IPv4)",
 			interval: "Sekunden zwischen zwei Durchläufen (mindestens 30)",
 			strip: "Kurzname („nas“ statt „nas.domain.lan“)",
+			persist: "Nach einem Firmware-Update neu installieren",
+			persist_desc: "Ein Firmware-Update entfernt von Hand installierte Pakete. Beim ersten Start danach lädt ReverseSync seine neueste Version von GitHub herunter und installiert sich neu. Die Einstellungen bleiben beim Update in jedem Fall erhalten.",
 			apply: "Übernehmen",
 			simulation: "Simulation",
 			sim_desc: "Zeigt die Geräte, die umbenannt würden, ohne etwas zu ändern.",
@@ -127,6 +133,8 @@ module.exports = (function () {
 			dns: "Servidor DNS (IPv4)",
 			interval: "Segundos entre dos pasadas (mínimo 30)",
 			strip: "Nombre corto («nas» en lugar de «nas.dominio.lan»)",
+			persist: "Reinstalar tras una actualización del firmware",
+			persist_desc: "Una actualización del firmware elimina los paquetes instalados a mano. En el primer arranque posterior, ReverseSync descarga su última versión de GitHub y se reinstala. Los ajustes se conservan en cualquier caso.",
 			apply: "Aplicar",
 			simulation: "Simulación",
 			sim_desc: "Muestra los dispositivos que se renombrarían, sin cambiar nada.",
@@ -159,6 +167,8 @@ module.exports = (function () {
 			dns: "Server DNS (IPv4)",
 			interval: "Secondi tra due passaggi (minimo 30)",
 			strip: "Nome breve («nas» invece di «nas.dominio.lan»)",
+			persist: "Reinstalla dopo un aggiornamento del firmware",
+			persist_desc: "Un aggiornamento del firmware rimuove i pacchetti installati a mano. Al primo avvio successivo, ReverseSync scarica la sua ultima versione da GitHub e si reinstalla. Le impostazioni vengono comunque conservate.",
 			apply: "Applica",
 			simulation: "Simulazione",
 			sim_desc: "Mostra i dispositivi che verrebbero rinominati, senza modificare nulla.",
@@ -191,6 +201,8 @@ module.exports = (function () {
 			dns: "DNS-server (IPv4)",
 			interval: "Seconden tussen twee rondes (minimaal 30)",
 			strip: "Korte naam („nas” in plaats van „nas.domein.lan”)",
+			persist: "Opnieuw installeren na een firmware-update",
+			persist_desc: "Een firmware-update verwijdert met de hand geïnstalleerde pakketten. Bij de eerste start daarna downloadt ReverseSync zijn nieuwste versie van GitHub en installeert zichzelf opnieuw. De instellingen blijven in elk geval bewaard.",
 			apply: "Toepassen",
 			simulation: "Simulatie",
 			sim_desc: "Toont de apparaten die hernoemd zouden worden, zonder iets te wijzigen.",
@@ -223,6 +235,8 @@ module.exports = (function () {
 			dns: "Serwer DNS (IPv4)",
 			interval: "Sekundy między przebiegami (minimum 30)",
 			strip: "Krótka nazwa („nas” zamiast „nas.domena.lan”)",
+			persist: "Zainstaluj ponownie po aktualizacji oprogramowania",
+			persist_desc: "Aktualizacja oprogramowania usuwa pakiety zainstalowane ręcznie. Przy pierwszym uruchomieniu po niej ReverseSync pobiera swoją najnowszą wersję z GitHub i instaluje się ponownie. Ustawienia są zachowywane w każdym przypadku.",
 			apply: "Zastosuj",
 			simulation: "Symulacja",
 			sim_desc: "Pokazuje urządzenia, których nazwy zostałyby zmienione, bez wprowadzania zmian.",
@@ -255,6 +269,8 @@ module.exports = (function () {
 			dns: "DNS-kiszolgáló (IPv4)",
 			interval: "Két futás közötti másodpercek (legalább 30)",
 			strip: "Rövid név („nas” a „nas.domain.lan” helyett)",
+			persist: "Újratelepítés firmware-frissítés után",
+			persist_desc: "A firmware-frissítés eltávolítja a kézzel telepített csomagokat. Az azt követő első indításkor a ReverseSync letölti legújabb kiadását a GitHubról, és újratelepíti magát. A beállítások mindenképp megmaradnak.",
 			apply: "Alkalmaz",
 			simulation: "Szimuláció",
 			sim_desc: "Megmutatja az átnevezendő eszközöket, anélkül hogy bármit módosítana.",
@@ -287,6 +303,8 @@ module.exports = (function () {
 			dns: "DNS serveris (IPv4)",
 			interval: "Sekundės tarp praėjimų (ne mažiau kaip 30)",
 			strip: "Trumpas pavadinimas („nas“ vietoj „nas.domain.lan“)",
+			persist: "Iš naujo įdiegti po programinės įrangos atnaujinimo",
+			persist_desc: "Programinės įrangos atnaujinimas pašalina rankiniu būdu įdiegtus paketus. Pirmą kartą paleidus po jo, ReverseSync atsisiunčia naujausią versiją iš GitHub ir įsidiegia iš naujo. Nustatymai bet kuriuo atveju išsaugomi.",
 			apply: "Taikyti",
 			simulation: "Modeliavimas",
 			sim_desc: "Rodo įrenginius, kurie būtų pervadinti, nieko nekeičiant.",
@@ -319,6 +337,8 @@ module.exports = (function () {
 			dns: "Freastalaí DNS (IPv4)",
 			interval: "Soicindí idir dhá phas (30 ar a laghad)",
 			strip: "Ainm gearr (“nas” in ionad “nas.domain.lan”)",
+			persist: "Athshuiteáil tar éis uasghrádú dochtearraí",
+			persist_desc: "Baintear pacáistí a suiteáladh de láimh le huasghrádú dochtearraí. Ag an gcéad tosú ina dhiaidh, íoslódálann ReverseSync an leagan is déanaí ó GitHub agus athshuiteálann sé é féin. Coinnítear na socruithe i gcónaí.",
 			apply: "Cuir i bhfeidhm",
 			simulation: "Ionsamhlú",
 			sim_desc: "Taispeánann sé na gléasanna a d'athainmneofaí, gan aon rud a athrú.",
@@ -351,6 +371,8 @@ module.exports = (function () {
 			dns: "DNS-сервер (IPv4)",
 			interval: "Секунды между проходами (не менее 30)",
 			strip: "Короткое имя («nas» вместо «nas.domain.lan»)",
+			persist: "Переустанавливать после обновления прошивки",
+			persist_desc: "Обновление прошивки удаляет пакеты, установленные вручную. При первой загрузке после него ReverseSync скачивает свою последнюю версию с GitHub и переустанавливается. Настройки сохраняются в любом случае.",
 			apply: "Применить",
 			simulation: "Симуляция",
 			sim_desc: "Показывает устройства, которые будут переименованы, ничего не изменяя.",
@@ -383,6 +405,8 @@ module.exports = (function () {
 			dns: "DNS-сервер (IPv4)",
 			interval: "Секунди між проходами (щонайменше 30)",
 			strip: "Коротке ім'я («nas» замість «nas.domain.lan»)",
+			persist: "Перевстановлювати після оновлення прошивки",
+			persist_desc: "Оновлення прошивки видаляє пакети, встановлені вручну. Під час першого запуску після нього ReverseSync завантажує свою останню версію з GitHub і перевстановлюється. Налаштування зберігаються в будь-якому разі.",
 			apply: "Застосувати",
 			simulation: "Симуляція",
 			sim_desc: "Показує пристрої, які буде перейменовано, нічого не змінюючи.",
@@ -415,6 +439,8 @@ module.exports = (function () {
 			dns: "DNS sunucusu (IPv4)",
 			interval: "İki geçiş arasındaki saniye (en az 30)",
 			strip: "Kısa ad (“nas.domain.lan” yerine “nas”)",
+			persist: "Donanım yazılımı güncellemesinden sonra yeniden yükle",
+			persist_desc: "Donanım yazılımı güncellemesi elle yüklenen paketleri kaldırır. Sonraki ilk açılışta ReverseSync en son sürümünü GitHub'dan indirip kendini yeniden yükler. Ayarlar her durumda korunur.",
 			apply: "Uygula",
 			simulation: "Simülasyon",
 			sim_desc: "Hiçbir şeyi değiştirmeden yeniden adlandırılacak cihazları gösterir.",
@@ -447,6 +473,8 @@ module.exports = (function () {
 			dns: "DNS サーバー（IPv4）",
 			interval: "実行間隔の秒数（最小 30）",
 			strip: "短い名前（「nas.domain.lan」ではなく「nas」）",
+			persist: "ファームウェア更新後に再インストール",
+			persist_desc: "ファームウェアを更新すると、手動でインストールしたパッケージは削除されます。更新後の最初の起動時に、ReverseSync は GitHub から最新リリースをダウンロードして再インストールされます。設定はどちらの場合も保持されます。",
 			apply: "適用",
 			simulation: "シミュレーション",
 			sim_desc: "何も変更せずに、名前が変更されるデバイスを表示します。",
@@ -479,6 +507,8 @@ module.exports = (function () {
 			dns: "DNS 서버(IPv4)",
 			interval: "실행 간격(초, 최소 30)",
 			strip: "짧은 이름(“nas.domain.lan” 대신 “nas”)",
+			persist: "펌웨어 업데이트 후 다시 설치",
+			persist_desc: "펌웨어 업데이트는 직접 설치한 패키지를 제거합니다. 업데이트 후 처음 부팅할 때 ReverseSync가 GitHub에서 최신 릴리스를 내려받아 다시 설치됩니다. 설정은 어느 경우에도 유지됩니다.",
 			apply: "적용",
 			simulation: "시뮬레이션",
 			sim_desc: "아무것도 변경하지 않고 이름이 바뀔 장치를 보여 줍니다.",
@@ -511,6 +541,8 @@ module.exports = (function () {
 			dns: "DNS 服务器（IPv4）",
 			interval: "两次运行的间隔秒数（最少 30）",
 			strip: "短名称（“nas”而不是“nas.domain.lan”）",
+			persist: "固件升级后重新安装",
+			persist_desc: "固件升级会删除手动安装的软件包。升级后首次启动时，ReverseSync 会从 GitHub 下载最新版本并重新安装。设置在任何情况下都会保留。",
 			apply: "应用",
 			simulation: "模拟",
 			sim_desc: "显示将被重命名的设备，不做任何更改。",
@@ -543,6 +575,8 @@ module.exports = (function () {
 			dns: "DNS 伺服器（IPv4）",
 			interval: "兩次執行的間隔秒數（最少 30）",
 			strip: "短名稱（「nas」而非「nas.domain.lan」）",
+			persist: "韌體更新後重新安裝",
+			persist_desc: "韌體更新會移除手動安裝的套件。更新後首次開機時，ReverseSync 會從 GitHub 下載最新版本並重新安裝。設定在任何情況下都會保留。",
 			apply: "套用",
 			simulation: "模擬",
 			sim_desc: "顯示將被重新命名的裝置，不做任何變更。",
@@ -579,6 +613,7 @@ module.exports = (function () {
 		th: { textAlign: "left", padding: "6px 8px", borderBottom: "1px solid var(--divider)" },
 		td: { padding: "6px 8px", borderBottom: "1px solid var(--divider)", wordBreak: "break-all" },
 		muted: { color: "var(--text-weak)", marginTop: "12px" },
+		hint: { color: "var(--text-weak)", fontSize: "12px", lineHeight: "1.5", marginTop: "4px" },
 		pre: {
 			marginTop: "12px", padding: "10px", maxHeight: "320px", overflow: "auto",
 			fontSize: "12px", lineHeight: "1.5", whiteSpace: "pre-wrap", wordBreak: "break-all",
@@ -594,7 +629,7 @@ module.exports = (function () {
 				busy: "",
 				running: false,
 				enabled: false,
-				form: { dns_server: "", interval: "300", strip_domain: true },
+				form: { dns_server: "", interval: "300", strip_domain: true, persist: true },
 				checked: false,
 				renames: [],
 				other: [],
@@ -629,6 +664,7 @@ module.exports = (function () {
 					vm.form.dns_server = r.dns_server || "";
 					vm.form.interval = String(r.interval || 300);
 					vm.form.strip_domain = r.strip_domain !== false;
+					vm.form.persist = r.persist !== false;
 				}).catch(function () {}).then(function () {
 					vm.loaded = true;
 				});
@@ -655,7 +691,8 @@ module.exports = (function () {
 				this.save({
 					dns_server: this.form.dns_server.trim(),
 					interval: Number(this.form.interval),
-					strip_domain: this.form.strip_domain
+					strip_domain: this.form.strip_domain,
+					persist: this.form.persist
 				}, "apply");
 			},
 			// Background job on the router: start, then get_result every
@@ -757,6 +794,13 @@ module.exports = (function () {
 							attrs: { value: vm.form.strip_domain },
 							on: { change: function (v) { vm.form.strip_domain = v; } }
 						})
+					]),
+					h("el-form-item", { attrs: { label: tr("persist") } }, [
+						h("gl-switch", {
+							attrs: { value: vm.form.persist },
+							on: { change: function (v) { vm.form.persist = v; } }
+						}),
+						h("p", { style: css.hint }, [tr("persist_desc")])
 					])
 				]),
 				h("div", { style: css.actions }, [button(tr("apply"), "apply", vm.apply, true)])

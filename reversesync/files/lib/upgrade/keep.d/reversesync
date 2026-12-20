@@ -1,0 +1,5 @@
+# Kept by a firmware upgrade with "Keep Settings": the settings, and the
+# script that reinstalls ReverseSync afterwards (only while the option
+# "persist" is on: a file that does not exist is skipped).
+/etc/config/reversesync
+/etc/uci-defaults/99-reversesync-restore

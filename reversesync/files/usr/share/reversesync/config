@@ -1,4 +1,3 @@
-
 config reversesync 'main'
 	# Turn on after checking the result of "reversesync check"
 	option enabled '0'
@@ -24,6 +23,12 @@ config reversesync 'main'
 
 	# Keep only the short name ("nas" instead of "nas.home.lan")
 	option strip_domain '1'
+
+	# Reinstall after a firmware upgrade: a firmware upgrade removes packages
+	# installed by hand. At the first boot after it, ReverseSync downloads its
+	# latest release from GitHub and reinstalls itself. These settings are
+	# kept by the upgrade (with "Keep Settings") either way.
+	option persist '1'
 
 	# Device names always come from the DNS server. The icon (device type)
 	# chosen in the router's admin panel is kept.
