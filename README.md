@@ -33,16 +33,22 @@ Names are cleaned up for the admin panel: domain removed (`nas` rather than `nas
 
 ## Install
 
-1. Download `reversesync-*.apk` from the [latest release](../../releases/latest). The release is built by GitHub Actions from the tagged source; `SHA256SUMS` lets you check the file (`sha256sum -c SHA256SUMS`).
-2. Copy it to the router (`-O`: the router's SSH server has no SFTP):
-   ```sh
-   scp -O reversesync-*.apk root@192.168.1.1:/tmp/
-   ```
-3. On the router:
-   ```sh
-   apk add --allow-untrusted /tmp/reversesync-*.apk
-   ```
-   `--allow-untrusted` is needed because the package is not signed with a key the router knows. The admin panel restarts during the install (2-3 seconds) to load the new page.
+Over SSH on the router:
+
+```sh
+cd /tmp
+curl -fLO https://github.com/Pulpyyyy/reversesync/releases/latest/download/reversesync.apk
+curl -fLO https://github.com/Pulpyyyy/reversesync/releases/latest/download/reversesync.apk.sha256
+sha256sum -c reversesync.apk.sha256
+apk add --allow-untrusted reversesync.apk
+```
+
+- These links always point to the latest release. Each release also has the same package under its versioned name (`reversesync-<version>.apk`) with `SHA256SUMS`.
+- The release is built by GitHub Actions from the tagged source; `sha256sum -c` checks that the file downloaded intact.
+- `--allow-untrusted` is needed because the package is not signed with a key the router knows.
+- The admin panel restarts during the install (2-3 seconds) to load the new page.
+
+The same commands update an installed version.
 
 ## Set up
 
@@ -101,7 +107,7 @@ Settings live in `/etc/config/reversesync`. The page covers the first four; the 
 
 ## Firmware upgrades
 
-A firmware upgrade removes packages installed by hand, even with "Keep Settings". Your settings in `/etc/config/reversesync` are kept: reinstall the package after the upgrade.
+A firmware upgrade removes packages installed by hand, even with "Keep Settings". Your settings in `/etc/config/reversesync` are kept: reinstall the package after the upgrade with the commands of [Install](#install).
 
 ## Uninstall
 

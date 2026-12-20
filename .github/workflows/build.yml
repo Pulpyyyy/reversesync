@@ -45,11 +45,17 @@ jobs:
             bash -c './setup.sh && make defconfig && make package/reversesync/compile V=s'
           find out -name 'reversesync-*.apk' -exec cp {} . \;
           sha256sum reversesync-*.apk | tee SHA256SUMS
+          # Copy without the version, for a stable link to the latest release:
+          # releases/latest/download/reversesync.apk
+          cp reversesync-*.apk reversesync.apk
+          sha256sum reversesync.apk | tee reversesync.apk.sha256
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reversesync-apk
           path: |
             reversesync-*.apk
+            reversesync.apk
+            reversesync.apk.sha256
             SHA256SUMS
 
   release:
@@ -69,5 +75,5 @@ jobs:
         run: |
           pre=''
           case "$GITHUB_REF_NAME" in *-*) pre='--prerelease' ;; esac
-          gh release create "$GITHUB_REF_NAME" reversesync-*.apk SHA256SUMS $pre \
+          gh release create "$GITHUB_REF_NAME" reversesync-*.apk reversesync.apk reversesync.apk.sha256 SHA256SUMS $pre \
             --repo "$GITHUB_REPOSITORY" --title "ReverseSync $GITHUB_REF_NAME" --generate-notes
