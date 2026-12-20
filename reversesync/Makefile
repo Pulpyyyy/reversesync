@@ -51,12 +51,16 @@ endef
 #    over once, on a fresh configuration, and the old service is stopped.
 # 2. nginx keeps the RPC modules in memory. On GL firmware 4.11, "reload"
 #    does not replace the workers: only "restart" (the admin panel is gone
-#    for 2-3 seconds) loads the new version of the module.
+#    for 2-3 seconds) loads the new version of the module. Done only when
+#    the module changed (preinst notes its checksum) or is new: an update
+#    that leaves it alone does not cut the admin panel.
 # 3. The service is (re)started last, once the admin API answers again.
 define Package/reversesync/preinst
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
 [ -f /etc/config/reversesync ] && cp -p /etc/config/reversesync /tmp/reversesync.config.keep
+rm -f /tmp/reversesync.rpc.md5
+[ -f /usr/lib/oui-httpd/rpc/reversesync ] && md5sum /usr/lib/oui-httpd/rpc/reversesync > /tmp/reversesync.rpc.md5
 exit 0
 endef
 
@@ -87,7 +91,8 @@ if [ -f /etc/config/technitium-sync ] && [ -z "$$(uci -q get reversesync.main.dn
 	fi
 	echo "Settings taken over from technitium-sync: remove it with \"apk del technitium-sync\""
 fi
-/etc/init.d/nginx restart >/dev/null 2>&1
+md5sum -c -s /tmp/reversesync.rpc.md5 2>/dev/null || /etc/init.d/nginx restart >/dev/null 2>&1
+rm -f /tmp/reversesync.rpc.md5
 /etc/init.d/reversesync restart >/dev/null 2>&1
 exit 0
 endef

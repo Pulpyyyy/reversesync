@@ -46,9 +46,13 @@ apk add --allow-untrusted reversesync.apk
 - These links always point to the latest release. Each release also has the same package under its versioned name (`reversesync-<version>.apk`) with `SHA256SUMS`.
 - The release is built by GitHub Actions from the tagged source; `sha256sum -c` checks that the file downloaded intact.
 - `--allow-untrusted` is needed because the package is not signed with a key the router knows.
-- The admin panel restarts during the install (2-3 seconds) to load the new page.
+- The admin panel restarts during the first install (2-3 seconds) to load the new page, and during an update only when the page's backend changed.
 
 The same commands update an installed version.
+
+## Updates
+
+When you open the page, the router asks GitHub for the latest stable release (pre-releases are ignored). If it is newer than the installed version, the page shows it with an **Update** button: the router downloads the release, checks its SHA-256 and installs it, then the page reloads. Your settings are kept. The admin panel restarts during the update (2-3 seconds) only when the page's backend changed.
 
 ## Set up
 
@@ -57,7 +61,7 @@ The same commands update an installed version.
 3. Click **Run simulation**: the table shows which devices would be renamed. Nothing is changed.
 4. If the result looks right, turn on the switch at the top right of the page.
 
-The **Log** card shows every rename and error. The page follows the admin panel's language: English, Deutsch, Español, Français, Gaeilge, Italiano, Lietuvių, Magyar, Nederlands, Polski, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文, 繁體中文.
+The **Status** card shows the result of the last pass and the time of the next one, with **Sync now**. The interval and the reinstall after a firmware upgrade are under **Advanced** in the settings. After a simulation, **Apply renames** makes the renames it found. The **Log** card shows every rename and error, newest first. The page follows the admin panel's language: English, Deutsch, Español, Français, Gaeilge, Italiano, Lietuvių, Magyar, Nederlands, Polski, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文, 繁體中文.
 
 ![The same page in German](docs/page-de.png)
 
@@ -103,7 +107,7 @@ Settings live in `/etc/config/reversesync`, created at the first install and nev
 - It only calls two admin API functions: `clients.get_list` and `clients.set_info` (name and icon of a client).
 - Any device on the LAN can choose its own DHCP host name, which your DNS server may publish. Names are therefore filtered before they reach the admin panel: control characters, quotes, backticks, commas, backslashes, `&`, `<` and `>` are removed, and the length is capped at 32.
 - DNS lookups are plain PTR queries to the server you set. No data leaves your network.
-- The only connection outside your network is the reinstall after a firmware upgrade (option `persist`): it downloads the latest release from this repository over HTTPS, as the install commands do, and checks its SHA-256 against the release's checksum file. Turn the option off to reinstall by hand instead.
+- The only connections outside your network go to this GitHub repository, over HTTPS: when you open the page (latest release number), when you click **Update**, and for the reinstall after a firmware upgrade (option `persist`). The package is downloaded like with the install commands, and checked against the release's SHA-256 file. Turn the option off to reinstall by hand instead.
 - The router's self-signed HTTPS certificate is not checked: keep `router_url` on the router itself (`127.0.0.1`).
 - The page's backend (`/usr/lib/oui-httpd/rpc/reversesync`) runs fixed commands only: no value sent by the page is passed to a shell. It is reachable only with an admin session, like every other page of the admin panel.
 

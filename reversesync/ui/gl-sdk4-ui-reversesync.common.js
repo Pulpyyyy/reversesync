@@ -33,6 +33,23 @@ module.exports = (function () {
 			strip: "Short name (“nas” instead of “nas.domain.lan”)",
 			persist: "Reinstall after a firmware upgrade",
 			persist_desc: "A firmware upgrade removes packages installed by hand. At the first boot after it, ReverseSync downloads its latest release from GitHub and reinstalls itself. The settings are kept by the upgrade either way.",
+			version: "Version {v}",
+			update_available: "Version {v} is available (installed: {cur}).",
+			update: "Update",
+			update_ok: "Update installed: the page reloads.",
+			update_failed: "Update failed: {msg}",
+			status_title: "Status",
+			last_pass: "Last pass at {t}: {total} clients, {changed} renamed, {failed} failed",
+			next_pass: "Next pass at {t}",
+			no_pass: "No pass yet",
+			err_st_dns: "The DNS server did not answer",
+			err_st_source: "No name source answered",
+			err_st_router: "The router's client list could not be read",
+			need_dns: "Enter the IPv4 address of your DNS server and apply, then run a simulation before turning the service on.",
+			advanced: "Advanced",
+			apply_renames: "Apply renames ({n})",
+			minutes: "{n} min",
+			every: "Interval between passes",
 			apply: "Apply",
 			simulation: "Simulation",
 			sim_desc: "Shows the devices that would be renamed, without changing anything.",
@@ -67,6 +84,23 @@ module.exports = (function () {
 			strip: "Nom court (« nas » au lieu de « nas.domaine.lan »)",
 			persist: "Réinstaller après une mise à jour du firmware",
 			persist_desc: "Une mise à jour du firmware supprime les paquets installés à la main. Au premier démarrage qui suit, ReverseSync télécharge sa dernière version sur GitHub et se réinstalle. Les réglages sont conservés par la mise à jour dans tous les cas.",
+			version: "Version {v}",
+			update_available: "La version {v} est disponible (installée : {cur}).",
+			update: "Mettre à jour",
+			update_ok: "Mise à jour installée : la page se recharge.",
+			update_failed: "Échec de la mise à jour : {msg}",
+			status_title: "État",
+			last_pass: "Dernier passage à {t} : {total} clients, {changed} renommés, {failed} en échec",
+			next_pass: "Prochain passage à {t}",
+			no_pass: "Aucun passage pour l'instant",
+			err_st_dns: "Le serveur DNS n'a pas répondu",
+			err_st_source: "Aucune source de noms n'a répondu",
+			err_st_router: "La liste des clients du routeur n'a pas pu être lue",
+			need_dns: "Saisissez l'adresse IPv4 de votre serveur DNS et appliquez, puis lancez une simulation avant d'activer le service.",
+			advanced: "Avancé",
+			apply_renames: "Appliquer les renommages ({n})",
+			minutes: "{n} min",
+			every: "Intervalle entre deux passages",
 			apply: "Appliquer",
 			simulation: "Simulation",
 			sim_desc: "Montre les appareils qui seraient renommés, sans rien modifier.",
@@ -101,6 +135,23 @@ module.exports = (function () {
 			strip: "Kurzname („nas“ statt „nas.domain.lan“)",
 			persist: "Nach einem Firmware-Update neu installieren",
 			persist_desc: "Ein Firmware-Update entfernt von Hand installierte Pakete. Beim ersten Start danach lädt ReverseSync seine neueste Version von GitHub herunter und installiert sich neu. Die Einstellungen bleiben beim Update in jedem Fall erhalten.",
+			version: "Version {v}",
+			update_available: "Version {v} ist verfügbar (installiert: {cur}).",
+			update: "Aktualisieren",
+			update_ok: "Update installiert: Die Seite wird neu geladen.",
+			update_failed: "Update fehlgeschlagen: {msg}",
+			status_title: "Status",
+			last_pass: "Letzter Durchlauf um {t}: {total} Clients, {changed} umbenannt, {failed} fehlgeschlagen",
+			next_pass: "Nächster Durchlauf um {t}",
+			no_pass: "Noch kein Durchlauf",
+			err_st_dns: "Der DNS-Server hat nicht geantwortet",
+			err_st_source: "Keine Namensquelle hat geantwortet",
+			err_st_router: "Die Client-Liste des Routers konnte nicht gelesen werden",
+			need_dns: "Geben Sie die IPv4-Adresse Ihres DNS-Servers ein und übernehmen Sie sie. Starten Sie dann eine Simulation, bevor Sie den Dienst einschalten.",
+			advanced: "Erweitert",
+			apply_renames: "Umbenennungen anwenden ({n})",
+			minutes: "{n} Min.",
+			every: "Abstand zwischen zwei Durchläufen",
 			apply: "Übernehmen",
 			simulation: "Simulation",
 			sim_desc: "Zeigt die Geräte, die umbenannt würden, ohne etwas zu ändern.",
@@ -135,6 +186,23 @@ module.exports = (function () {
 			strip: "Nombre corto («nas» en lugar de «nas.dominio.lan»)",
 			persist: "Reinstalar tras una actualización del firmware",
 			persist_desc: "Una actualización del firmware elimina los paquetes instalados a mano. En el primer arranque posterior, ReverseSync descarga su última versión de GitHub y se reinstala. Los ajustes se conservan en cualquier caso.",
+			version: "Versión {v}",
+			update_available: "La versión {v} está disponible (instalada: {cur}).",
+			update: "Actualizar",
+			update_ok: "Actualización instalada: la página se recarga.",
+			update_failed: "Error en la actualización: {msg}",
+			status_title: "Estado",
+			last_pass: "Última pasada a las {t}: {total} clientes, {changed} renombrados, {failed} con error",
+			next_pass: "Próxima pasada a las {t}",
+			no_pass: "Todavía ninguna pasada",
+			err_st_dns: "El servidor DNS no respondió",
+			err_st_source: "Ninguna fuente de nombres respondió",
+			err_st_router: "No se pudo leer la lista de clientes del router",
+			need_dns: "Introduzca la dirección IPv4 de su servidor DNS y aplique; luego inicie una simulación antes de activar el servicio.",
+			advanced: "Avanzado",
+			apply_renames: "Aplicar los cambios de nombre ({n})",
+			minutes: "{n} min",
+			every: "Intervalo entre pasadas",
 			apply: "Aplicar",
 			simulation: "Simulación",
 			sim_desc: "Muestra los dispositivos que se renombrarían, sin cambiar nada.",
@@ -169,6 +237,23 @@ module.exports = (function () {
 			strip: "Nome breve («nas» invece di «nas.dominio.lan»)",
 			persist: "Reinstalla dopo un aggiornamento del firmware",
 			persist_desc: "Un aggiornamento del firmware rimuove i pacchetti installati a mano. Al primo avvio successivo, ReverseSync scarica la sua ultima versione da GitHub e si reinstalla. Le impostazioni vengono comunque conservate.",
+			version: "Versione {v}",
+			update_available: "È disponibile la versione {v} (installata: {cur}).",
+			update: "Aggiorna",
+			update_ok: "Aggiornamento installato: la pagina si ricarica.",
+			update_failed: "Aggiornamento non riuscito: {msg}",
+			status_title: "Stato",
+			last_pass: "Ultimo passaggio alle {t}: {total} client, {changed} rinominati, {failed} non riusciti",
+			next_pass: "Prossimo passaggio alle {t}",
+			no_pass: "Ancora nessun passaggio",
+			err_st_dns: "Il server DNS non ha risposto",
+			err_st_source: "Nessuna fonte di nomi ha risposto",
+			err_st_router: "Impossibile leggere l'elenco dei client del router",
+			need_dns: "Inserisci l'indirizzo IPv4 del tuo server DNS e applica, poi avvia una simulazione prima di attivare il servizio.",
+			advanced: "Avanzate",
+			apply_renames: "Applica le ridenominazioni ({n})",
+			minutes: "{n} min",
+			every: "Intervallo tra due passaggi",
 			apply: "Applica",
 			simulation: "Simulazione",
 			sim_desc: "Mostra i dispositivi che verrebbero rinominati, senza modificare nulla.",
@@ -203,6 +288,23 @@ module.exports = (function () {
 			strip: "Korte naam („nas” in plaats van „nas.domein.lan”)",
 			persist: "Opnieuw installeren na een firmware-update",
 			persist_desc: "Een firmware-update verwijdert met de hand geïnstalleerde pakketten. Bij de eerste start daarna downloadt ReverseSync zijn nieuwste versie van GitHub en installeert zichzelf opnieuw. De instellingen blijven in elk geval bewaard.",
+			version: "Versie {v}",
+			update_available: "Versie {v} is beschikbaar (geïnstalleerd: {cur}).",
+			update: "Bijwerken",
+			update_ok: "Update geïnstalleerd: de pagina wordt herladen.",
+			update_failed: "Update mislukt: {msg}",
+			status_title: "Status",
+			last_pass: "Laatste ronde om {t}: {total} clients, {changed} hernoemd, {failed} mislukt",
+			next_pass: "Volgende ronde om {t}",
+			no_pass: "Nog geen ronde",
+			err_st_dns: "De DNS-server antwoordde niet",
+			err_st_source: "Geen naambron antwoordde",
+			err_st_router: "De clientlijst van de router kon niet worden gelezen",
+			need_dns: "Voer het IPv4-adres van je DNS-server in en pas toe. Start daarna een simulatie voordat je de dienst inschakelt.",
+			advanced: "Geavanceerd",
+			apply_renames: "Hernoemingen toepassen ({n})",
+			minutes: "{n} min",
+			every: "Interval tussen twee rondes",
 			apply: "Toepassen",
 			simulation: "Simulatie",
 			sim_desc: "Toont de apparaten die hernoemd zouden worden, zonder iets te wijzigen.",
@@ -237,6 +339,23 @@ module.exports = (function () {
 			strip: "Krótka nazwa („nas” zamiast „nas.domena.lan”)",
 			persist: "Zainstaluj ponownie po aktualizacji oprogramowania",
 			persist_desc: "Aktualizacja oprogramowania usuwa pakiety zainstalowane ręcznie. Przy pierwszym uruchomieniu po niej ReverseSync pobiera swoją najnowszą wersję z GitHub i instaluje się ponownie. Ustawienia są zachowywane w każdym przypadku.",
+			version: "Wersja {v}",
+			update_available: "Dostępna jest wersja {v} (zainstalowana: {cur}).",
+			update: "Aktualizuj",
+			update_ok: "Aktualizacja zainstalowana: strona zostanie odświeżona.",
+			update_failed: "Aktualizacja nie powiodła się: {msg}",
+			status_title: "Stan",
+			last_pass: "Ostatni przebieg o {t}: klienci: {total}, zmienione nazwy: {changed}, błędy: {failed}",
+			next_pass: "Następny przebieg o {t}",
+			no_pass: "Jeszcze nie było przebiegu",
+			err_st_dns: "Serwer DNS nie odpowiedział",
+			err_st_source: "Żadne źródło nazw nie odpowiedziało",
+			err_st_router: "Nie udało się odczytać listy klientów routera",
+			need_dns: "Wpisz adres IPv4 serwera DNS i zastosuj, a następnie uruchom symulację przed włączeniem usługi.",
+			advanced: "Zaawansowane",
+			apply_renames: "Zastosuj te zmiany nazw ({n})",
+			minutes: "{n} min",
+			every: "Odstęp między przebiegami",
 			apply: "Zastosuj",
 			simulation: "Symulacja",
 			sim_desc: "Pokazuje urządzenia, których nazwy zostałyby zmienione, bez wprowadzania zmian.",
@@ -271,6 +390,23 @@ module.exports = (function () {
 			strip: "Rövid név („nas” a „nas.domain.lan” helyett)",
 			persist: "Újratelepítés firmware-frissítés után",
 			persist_desc: "A firmware-frissítés eltávolítja a kézzel telepített csomagokat. Az azt követő első indításkor a ReverseSync letölti legújabb kiadását a GitHubról, és újratelepíti magát. A beállítások mindenképp megmaradnak.",
+			version: "Verzió: {v}",
+			update_available: "Elérhető a(z) {v} verzió (telepítve: {cur}).",
+			update: "Frissítés",
+			update_ok: "A frissítés telepítve: az oldal újratöltődik.",
+			update_failed: "A frissítés sikertelen: {msg}",
+			status_title: "Állapot",
+			last_pass: "Utolsó futás: {t} – {total} kliens, {changed} átnevezve, {failed} sikertelen",
+			next_pass: "Következő futás: {t}",
+			no_pass: "Még nem volt futás",
+			err_st_dns: "A DNS-kiszolgáló nem válaszolt",
+			err_st_source: "Egyik névforrás sem válaszolt",
+			err_st_router: "A router klienslistája nem olvasható",
+			need_dns: "Adja meg a DNS-kiszolgáló IPv4-címét, alkalmazza, majd futtasson szimulációt a szolgáltatás bekapcsolása előtt.",
+			advanced: "Speciális",
+			apply_renames: "Átnevezések alkalmazása ({n})",
+			minutes: "{n} perc",
+			every: "Két futás közötti időköz",
 			apply: "Alkalmaz",
 			simulation: "Szimuláció",
 			sim_desc: "Megmutatja az átnevezendő eszközöket, anélkül hogy bármit módosítana.",
@@ -305,6 +441,23 @@ module.exports = (function () {
 			strip: "Trumpas pavadinimas („nas“ vietoj „nas.domain.lan“)",
 			persist: "Iš naujo įdiegti po programinės įrangos atnaujinimo",
 			persist_desc: "Programinės įrangos atnaujinimas pašalina rankiniu būdu įdiegtus paketus. Pirmą kartą paleidus po jo, ReverseSync atsisiunčia naujausią versiją iš GitHub ir įsidiegia iš naujo. Nustatymai bet kuriuo atveju išsaugomi.",
+			version: "Versija {v}",
+			update_available: "Yra versija {v} (įdiegta: {cur}).",
+			update: "Atnaujinti",
+			update_ok: "Atnaujinimas įdiegtas: puslapis įkeliamas iš naujo.",
+			update_failed: "Atnaujinti nepavyko: {msg}",
+			status_title: "Būsena",
+			last_pass: "Paskutinis praėjimas {t}: klientų {total}, pervadinta {changed}, nepavyko {failed}",
+			next_pass: "Kitas praėjimas {t}",
+			no_pass: "Dar nebuvo praėjimo",
+			err_st_dns: "DNS serveris neatsakė",
+			err_st_source: "Neatsakė nė vienas pavadinimų šaltinis",
+			err_st_router: "Nepavyko nuskaityti maršrutizatoriaus klientų sąrašo",
+			need_dns: "Įveskite DNS serverio IPv4 adresą ir pritaikykite, tada prieš įjungdami paslaugą paleiskite modeliavimą.",
+			advanced: "Išplėstiniai",
+			apply_renames: "Taikyti šiuos pervadinimus ({n})",
+			minutes: "{n} min.",
+			every: "Intervalas tarp praėjimų",
 			apply: "Taikyti",
 			simulation: "Modeliavimas",
 			sim_desc: "Rodo įrenginius, kurie būtų pervadinti, nieko nekeičiant.",
@@ -339,6 +492,23 @@ module.exports = (function () {
 			strip: "Ainm gearr (“nas” in ionad “nas.domain.lan”)",
 			persist: "Athshuiteáil tar éis uasghrádú dochtearraí",
 			persist_desc: "Baintear pacáistí a suiteáladh de láimh le huasghrádú dochtearraí. Ag an gcéad tosú ina dhiaidh, íoslódálann ReverseSync an leagan is déanaí ó GitHub agus athshuiteálann sé é féin. Coinnítear na socruithe i gcónaí.",
+			version: "Leagan {v}",
+			update_available: "Tá leagan {v} ar fáil (suiteáilte: {cur}).",
+			update: "Nuashonraigh",
+			update_ok: "Nuashonrú suiteáilte: athlódálfar an leathanach.",
+			update_failed: "Theip ar an nuashonrú: {msg}",
+			status_title: "Stádas",
+			last_pass: "An pas deireanach ag {t}: {total} cliant, {changed} athainmnithe, {failed} teipthe",
+			next_pass: "An chéad phas eile ag {t}",
+			no_pass: "Gan aon phas fós",
+			err_st_dns: "Níor fhreagair an freastalaí DNS",
+			err_st_source: "Níor fhreagair aon fhoinse ainmneacha",
+			err_st_router: "Níorbh fhéidir liosta cliant an ródaire a léamh",
+			need_dns: "Iontráil seoladh IPv4 do fhreastalaí DNS agus cuir i bhfeidhm é, ansin rith ionsamhlú sula gcasann tú an tseirbhís air.",
+			advanced: "Ardleibhéal",
+			apply_renames: "Cuir na hathainmnithe i bhfeidhm ({n})",
+			minutes: "{n} nóim.",
+			every: "Eatramh idir dhá phas",
 			apply: "Cuir i bhfeidhm",
 			simulation: "Ionsamhlú",
 			sim_desc: "Taispeánann sé na gléasanna a d'athainmneofaí, gan aon rud a athrú.",
@@ -373,6 +543,23 @@ module.exports = (function () {
 			strip: "Короткое имя («nas» вместо «nas.domain.lan»)",
 			persist: "Переустанавливать после обновления прошивки",
 			persist_desc: "Обновление прошивки удаляет пакеты, установленные вручную. При первой загрузке после него ReverseSync скачивает свою последнюю версию с GitHub и переустанавливается. Настройки сохраняются в любом случае.",
+			version: "Версия {v}",
+			update_available: "Доступна версия {v} (установлена: {cur}).",
+			update: "Обновить",
+			update_ok: "Обновление установлено: страница перезагружается.",
+			update_failed: "Ошибка обновления: {msg}",
+			status_title: "Состояние",
+			last_pass: "Последний проход в {t}: клиентов {total}, переименовано {changed}, ошибок {failed}",
+			next_pass: "Следующий проход в {t}",
+			no_pass: "Проходов ещё не было",
+			err_st_dns: "DNS-сервер не ответил",
+			err_st_source: "Ни один источник имён не ответил",
+			err_st_router: "Не удалось прочитать список клиентов роутера",
+			need_dns: "Введите IPv4-адрес вашего DNS-сервера и примените, затем запустите симуляцию перед включением службы.",
+			advanced: "Дополнительно",
+			apply_renames: "Применить переименования ({n})",
+			minutes: "{n} мин",
+			every: "Интервал между проходами",
 			apply: "Применить",
 			simulation: "Симуляция",
 			sim_desc: "Показывает устройства, которые будут переименованы, ничего не изменяя.",
@@ -407,6 +594,23 @@ module.exports = (function () {
 			strip: "Коротке ім'я («nas» замість «nas.domain.lan»)",
 			persist: "Перевстановлювати після оновлення прошивки",
 			persist_desc: "Оновлення прошивки видаляє пакети, встановлені вручну. Під час першого запуску після нього ReverseSync завантажує свою останню версію з GitHub і перевстановлюється. Налаштування зберігаються в будь-якому разі.",
+			version: "Версія {v}",
+			update_available: "Доступна версія {v} (встановлено: {cur}).",
+			update: "Оновити",
+			update_ok: "Оновлення встановлено: сторінка перезавантажується.",
+			update_failed: "Помилка оновлення: {msg}",
+			status_title: "Стан",
+			last_pass: "Останній прохід о {t}: клієнтів {total}, перейменовано {changed}, помилок {failed}",
+			next_pass: "Наступний прохід о {t}",
+			no_pass: "Проходів ще не було",
+			err_st_dns: "DNS-сервер не відповів",
+			err_st_source: "Жодне джерело імен не відповіло",
+			err_st_router: "Не вдалося прочитати список клієнтів роутера",
+			need_dns: "Введіть IPv4-адресу вашого DNS-сервера й застосуйте, потім запустіть симуляцію перед увімкненням служби.",
+			advanced: "Додатково",
+			apply_renames: "Застосувати перейменування ({n})",
+			minutes: "{n} хв",
+			every: "Інтервал між проходами",
 			apply: "Застосувати",
 			simulation: "Симуляція",
 			sim_desc: "Показує пристрої, які буде перейменовано, нічого не змінюючи.",
@@ -441,6 +645,23 @@ module.exports = (function () {
 			strip: "Kısa ad (“nas.domain.lan” yerine “nas”)",
 			persist: "Donanım yazılımı güncellemesinden sonra yeniden yükle",
 			persist_desc: "Donanım yazılımı güncellemesi elle yüklenen paketleri kaldırır. Sonraki ilk açılışta ReverseSync en son sürümünü GitHub'dan indirip kendini yeniden yükler. Ayarlar her durumda korunur.",
+			version: "Sürüm {v}",
+			update_available: "{v} sürümü kullanılabilir (yüklü: {cur}).",
+			update: "Güncelle",
+			update_ok: "Güncelleme yüklendi: sayfa yeniden yükleniyor.",
+			update_failed: "Güncelleme başarısız: {msg}",
+			status_title: "Durum",
+			last_pass: "Son geçiş {t}: {total} istemci, {changed} yeniden adlandırıldı, {failed} başarısız",
+			next_pass: "Sonraki geçiş {t}",
+			no_pass: "Henüz geçiş yok",
+			err_st_dns: "DNS sunucusu yanıt vermedi",
+			err_st_source: "Hiçbir ad kaynağı yanıt vermedi",
+			err_st_router: "Yönlendiricinin istemci listesi okunamadı",
+			need_dns: "DNS sunucunuzun IPv4 adresini girip uygulayın, ardından hizmeti açmadan önce bir simülasyon çalıştırın.",
+			advanced: "Gelişmiş",
+			apply_renames: "Yeniden adlandırmaları uygula ({n})",
+			minutes: "{n} dk",
+			every: "İki geçiş arasındaki süre",
 			apply: "Uygula",
 			simulation: "Simülasyon",
 			sim_desc: "Hiçbir şeyi değiştirmeden yeniden adlandırılacak cihazları gösterir.",
@@ -475,6 +696,23 @@ module.exports = (function () {
 			strip: "短い名前（「nas.domain.lan」ではなく「nas」）",
 			persist: "ファームウェア更新後に再インストール",
 			persist_desc: "ファームウェアを更新すると、手動でインストールしたパッケージは削除されます。更新後の最初の起動時に、ReverseSync は GitHub から最新リリースをダウンロードして再インストールされます。設定はどちらの場合も保持されます。",
+			version: "バージョン {v}",
+			update_available: "バージョン {v} が利用可能です（インストール済み：{cur}）。",
+			update: "更新",
+			update_ok: "更新をインストールしました。ページを再読み込みします。",
+			update_failed: "更新に失敗しました：{msg}",
+			status_title: "状態",
+			last_pass: "前回の実行 {t}：クライアント {total} 台、名前変更 {changed} 台、失敗 {failed} 台",
+			next_pass: "次回の実行 {t}",
+			no_pass: "まだ実行されていません",
+			err_st_dns: "DNS サーバーが応答しませんでした",
+			err_st_source: "名前の取得元が応答しませんでした",
+			err_st_router: "ルーターのクライアント一覧を読み取れませんでした",
+			need_dns: "DNS サーバーの IPv4 アドレスを入力して適用し、サービスを有効にする前にシミュレーションを実行してください。",
+			advanced: "詳細設定",
+			apply_renames: "名前の変更を適用（{n} 件）",
+			minutes: "{n} 分",
+			every: "実行間隔",
 			apply: "適用",
 			simulation: "シミュレーション",
 			sim_desc: "何も変更せずに、名前が変更されるデバイスを表示します。",
@@ -509,6 +747,23 @@ module.exports = (function () {
 			strip: "짧은 이름(“nas.domain.lan” 대신 “nas”)",
 			persist: "펌웨어 업데이트 후 다시 설치",
 			persist_desc: "펌웨어 업데이트는 직접 설치한 패키지를 제거합니다. 업데이트 후 처음 부팅할 때 ReverseSync가 GitHub에서 최신 릴리스를 내려받아 다시 설치됩니다. 설정은 어느 경우에도 유지됩니다.",
+			version: "버전 {v}",
+			update_available: "버전 {v}을(를) 사용할 수 있습니다(설치됨: {cur}).",
+			update: "업데이트",
+			update_ok: "업데이트를 설치했습니다. 페이지를 다시 불러옵니다.",
+			update_failed: "업데이트 실패: {msg}",
+			status_title: "상태",
+			last_pass: "마지막 실행 {t}: 클라이언트 {total}개, 이름 변경 {changed}개, 실패 {failed}개",
+			next_pass: "다음 실행 {t}",
+			no_pass: "아직 실행되지 않음",
+			err_st_dns: "DNS 서버가 응답하지 않았습니다",
+			err_st_source: "이름 소스가 응답하지 않았습니다",
+			err_st_router: "라우터의 클라이언트 목록을 읽을 수 없습니다",
+			need_dns: "DNS 서버의 IPv4 주소를 입력하고 적용한 다음, 서비스를 켜기 전에 시뮬레이션을 실행하세요.",
+			advanced: "고급",
+			apply_renames: "이름 변경 적용({n}개)",
+			minutes: "{n}분",
+			every: "실행 간격",
 			apply: "적용",
 			simulation: "시뮬레이션",
 			sim_desc: "아무것도 변경하지 않고 이름이 바뀔 장치를 보여 줍니다.",
@@ -543,6 +798,23 @@ module.exports = (function () {
 			strip: "短名称（“nas”而不是“nas.domain.lan”）",
 			persist: "固件升级后重新安装",
 			persist_desc: "固件升级会删除手动安装的软件包。升级后首次启动时，ReverseSync 会从 GitHub 下载最新版本并重新安装。设置在任何情况下都会保留。",
+			version: "版本 {v}",
+			update_available: "有新版本 {v} 可用（已安装：{cur}）。",
+			update: "更新",
+			update_ok: "更新已安装：页面将重新加载。",
+			update_failed: "更新失败：{msg}",
+			status_title: "状态",
+			last_pass: "上次运行 {t}：{total} 个客户端，{changed} 个已重命名，{failed} 个失败",
+			next_pass: "下次运行 {t}",
+			no_pass: "尚未运行",
+			err_st_dns: "DNS 服务器无响应",
+			err_st_source: "没有名称来源响应",
+			err_st_router: "无法读取路由器的客户端列表",
+			need_dns: "请输入 DNS 服务器的 IPv4 地址并应用，然后在启用服务前运行一次模拟。",
+			advanced: "高级",
+			apply_renames: "应用重命名（{n} 项）",
+			minutes: "{n} 分钟",
+			every: "运行间隔",
 			apply: "应用",
 			simulation: "模拟",
 			sim_desc: "显示将被重命名的设备，不做任何更改。",
@@ -577,6 +849,23 @@ module.exports = (function () {
 			strip: "短名稱（「nas」而非「nas.domain.lan」）",
 			persist: "韌體更新後重新安裝",
 			persist_desc: "韌體更新會移除手動安裝的套件。更新後首次開機時，ReverseSync 會從 GitHub 下載最新版本並重新安裝。設定在任何情況下都會保留。",
+			version: "版本 {v}",
+			update_available: "有新版本 {v} 可用（已安裝：{cur}）。",
+			update: "更新",
+			update_ok: "更新已安裝：頁面將重新載入。",
+			update_failed: "更新失敗：{msg}",
+			status_title: "狀態",
+			last_pass: "上次執行 {t}：{total} 個用戶端，{changed} 個已重新命名，{failed} 個失敗",
+			next_pass: "下次執行 {t}",
+			no_pass: "尚未執行",
+			err_st_dns: "DNS 伺服器無回應",
+			err_st_source: "沒有名稱來源回應",
+			err_st_router: "無法讀取路由器的用戶端清單",
+			need_dns: "請輸入 DNS 伺服器的 IPv4 位址並套用，然後在啟用服務前執行一次模擬。",
+			advanced: "進階",
+			apply_renames: "套用重新命名（{n} 項）",
+			minutes: "{n} 分鐘",
+			every: "執行間隔",
 			apply: "套用",
 			simulation: "模擬",
 			sim_desc: "顯示將被重新命名的裝置，不做任何變更。",
@@ -606,20 +895,56 @@ module.exports = (function () {
 		page: { paddingBottom: "20px" },
 		card: { marginTop: "16px" },
 		body: { padding: "4px 0" },
-		row: { display: "flex", flexWrap: "wrap", gap: "16px" },
+		row: { display: "flex", flexWrap: "wrap", gap: "0 16px" },
 		field: { flex: "1 1 220px" },
-		actions: { display: "flex", gap: "12px", flexWrap: "wrap", marginTop: "12px" },
+		actions: { display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center", marginTop: "12px" },
 		table: { width: "100%", borderCollapse: "collapse", marginTop: "12px", fontSize: "13px" },
 		th: { textAlign: "left", padding: "6px 8px", borderBottom: "1px solid var(--divider)" },
 		td: { padding: "6px 8px", borderBottom: "1px solid var(--divider)", wordBreak: "break-all" },
+		arrow: { padding: "6px 0", borderBottom: "1px solid var(--divider)", color: "var(--text-weak)" },
 		muted: { color: "var(--text-weak)", marginTop: "12px" },
 		hint: { color: "var(--text-weak)", fontSize: "12px", lineHeight: "1.5", marginTop: "4px" },
+		state: { display: "flex", alignItems: "center", gap: "8px", fontWeight: "500" },
+		line: { marginTop: "6px" },
+		error: { marginTop: "6px", color: "var(--error, #f56c6c)" },
+		toggle: {
+			display: "inline-block", marginTop: "4px", cursor: "pointer", userSelect: "none",
+			color: "var(--primary, #409eff)"
+		},
+		update: {
+			display: "flex", alignItems: "center", flexWrap: "wrap", gap: "12px", marginTop: "16px",
+			padding: "12px 16px", borderRadius: "4px",
+			background: "var(--background-weak, rgba(127,127,127,.08))"
+		},
+		updateText: { flex: "1 1 240px" },
+		logBox: {
+			marginTop: "12px", padding: "6px 10px", maxHeight: "320px", overflow: "auto",
+			background: "var(--background-weak, rgba(127,127,127,.08))", borderRadius: "4px"
+		},
+		logTable: { borderCollapse: "collapse", fontSize: "12px", lineHeight: "1.6", fontFamily: "monospace" },
+		logTime: { padding: "0 12px 0 0", whiteSpace: "nowrap", verticalAlign: "top", color: "var(--text-weak)" },
+		logMsg: { padding: 0, wordBreak: "break-all" },
 		pre: {
 			marginTop: "12px", padding: "10px", maxHeight: "320px", overflow: "auto",
 			fontSize: "12px", lineHeight: "1.5", whiteSpace: "pre-wrap", wordBreak: "break-all",
 			background: "var(--background-weak, rgba(127,127,127,.08))", borderRadius: "4px"
 		}
 	};
+
+	function dot(color) {
+		return { width: "8px", height: "8px", borderRadius: "50%", flex: "none", background: color };
+	}
+	var GREEN = "var(--success, #00b578)", RED = "var(--error, #f56c6c)", GREY = "var(--text-weak, #999)";
+
+	// Choices for the interval (seconds); another value set by hand is kept
+	var INTERVALS = [60, 300, 900, 1800, 3600];
+	// Line of "logread": "Sat Dec 19 08:10:02 2026 user.notice reversesync: text"
+	var LOGLINE = /^\w{3} (\w{3}) +(\d+) (\d\d:\d\d):\d\d \d{4} [\w.]+ reversesync(?:\[\d+\])?: (.*)$/;
+	var STATUS_ERRORS = { dns: "err_st_dns", source: "err_st_source", router: "err_st_router" };
+
+	function copyForm(f) {
+		return { dns_server: f.dns_server, interval: String(f.interval), strip_domain: f.strip_domain, persist: f.persist };
+	}
 
 	return {
 		name: "ReverseSync",
@@ -630,27 +955,70 @@ module.exports = (function () {
 				running: false,
 				enabled: false,
 				form: { dns_server: "", interval: "300", strip_domain: true, persist: true },
+				// Settings as saved on the router: Apply is active only when
+				// the form differs
+				saved: { dns_server: "", interval: "300", strip_domain: true, persist: true },
+				advanced: false,
 				checked: false,
 				renames: [],
 				other: [],
 				summary: null,
-				log: ""
+				log: "",
+				status: {},
+				version: "",
+				latest: "",
+				updatable: false,
+				timer: null
 			};
 		},
 		created: function () {
-			this.load();
-			this.loadLog();
+			var vm = this;
+			vm.load();
+			vm.loadStatus();
+			vm.loadLog();
+			vm.checkUpdate();
+			// State and log follow the service while the page is open
+			vm.timer = setInterval(function () {
+				if (vm.busy) return;
+				vm.loadStatus();
+				vm.loadLog();
+			}, 30000);
+		},
+		beforeDestroy: function () {
+			clearInterval(this.timer);
 		},
 		methods: {
+			lang: function () {
+				return String((this.$i18n && this.$i18n.locale) || "en").toLowerCase();
+			},
 			// tr("running", { n: 300 }): text in the panel's language
 			tr: function (key, vars) {
 				// full code first (zh-cn, zh-tw), then the language alone
-				var lang = String((this.$i18n && this.$i18n.locale) || "en").toLowerCase();
+				var lang = this.lang();
 				var table = TEXTS[lang] || TEXTS[lang.split("-")[0]] || TEXTS.en;
 				var s = table[key] !== undefined ? table[key] : TEXTS.en[key];
 				return String(s).replace(/\{(\w+)\}/g, function (all, k) {
 					return vars && vars[k] !== undefined ? vars[k] : all;
 				});
+			},
+			// Router time (seconds since 1970) shown in the browser's time zone;
+			// the date is added when it is not today
+			clock: function (t) {
+				var d = new Date(t * 1000), now = new Date(), opts = { hour: "2-digit", minute: "2-digit" };
+				if (d.toDateString() !== now.toDateString()) {
+					opts.month = "short";
+					opts.day = "numeric";
+				}
+				try {
+					return d.toLocaleString(this.lang(), opts);
+				} catch (e) {
+					return d.toLocaleString(undefined, opts);
+				}
+			},
+			dirty: function () {
+				var a = this.form, b = this.saved;
+				return a.dns_server.trim() !== b.dns_server || String(a.interval) !== String(b.interval) ||
+					a.strip_domain !== b.strip_domain || a.persist !== b.persist;
 			},
 			fail: function (e) {
 				if (!e || !(e.err_id || e.err_msg)) return;
@@ -665,9 +1033,23 @@ module.exports = (function () {
 					vm.form.interval = String(r.interval || 300);
 					vm.form.strip_domain = r.strip_domain !== false;
 					vm.form.persist = r.persist !== false;
+					vm.saved = copyForm(vm.form);
 				}).catch(function () {}).then(function () {
 					vm.loaded = true;
 				});
+			},
+			loadStatus: function () {
+				var vm = this;
+				return rpc("get_status").then(function (r) {
+					vm.status = r || {};
+					vm.running = !!(r && r.running);
+				}).catch(function () {});
+			},
+			loadLog: function () {
+				var vm = this;
+				rpc("get_log").then(function (r) {
+					vm.log = (r && r.log) || "";
+				}).catch(function () {});
 			},
 			save: function (params, what) {
 				var vm = this;
@@ -678,7 +1060,10 @@ module.exports = (function () {
 						return;
 					}
 					vm.$message.success(vm.$t("msg.success"));
-					return vm.load();
+					return vm.load().then(function () {
+						// The service restarts: its first pass takes a moment
+						setTimeout(function () { vm.loadStatus(); vm.loadLog(); }, 3000);
+					});
 				}).catch(function () {}).then(function () {
 					vm.busy = "";
 				});
@@ -744,31 +1129,81 @@ module.exports = (function () {
 					if (output === null) return;
 					vm.checked = false;
 					vm.$message.success(vm.$t("msg.success"));
+					vm.loadStatus();
 					vm.loadLog();
 				});
 			},
-			loadLog: function () {
+			// Latest stable release on GitHub, compared on the router
+			checkUpdate: function () {
 				var vm = this;
-				rpc("get_log").then(function (r) {
-					vm.log = (r && r.log) || "";
+				rpc("check_update").then(function (r) {
+					vm.version = (r && r.installed) || "";
+					vm.latest = (r && r.latest) || "";
+					vm.updatable = !!(r && r.update);
 				}).catch(function () {});
+			},
+			// The install may restart the admin panel's server (2-3 s): the
+			// requests that fail meanwhile are ignored. 5 minutes at most.
+			update: function () {
+				var vm = this, tries = 0;
+				vm.busy = "update";
+				function done(msg, ok) {
+					vm.busy = "";
+					if (ok) {
+						vm.$message.success(vm.tr("update_ok"));
+						setTimeout(function () { window.location.reload(); }, 2000);
+					} else {
+						vm.$message.error(vm.tr("update_failed", { msg: msg }));
+					}
+				}
+				rpc("update").then(function (r) {
+					if (r && (r.err_id || r.err_msg)) throw r;
+					(function poll() {
+						setTimeout(function () {
+							rpc("get_result", { job: "update" }, 10000).then(function (res) {
+								if (res && res.done) {
+									var lines = String(res.output || "").trim().split("\n");
+									var last = lines[lines.length - 1];
+									done(last, last === "ok");
+								} else if (++tries >= 150) done(vm.tr("err_timeout"), false);
+								else poll();
+							}).catch(function () {
+								if (++tries >= 150) done(vm.tr("err_timeout"), false);
+								else poll();
+							});
+						}, 2000);
+					})();
+				}).catch(function (e) {
+					vm.busy = "";
+					vm.fail(e);
+				});
+			},
+			// Newest first; date and time kept, the rest of the syslog prefix
+			// dropped
+			logLines: function () {
+				return this.log.split("\n").filter(function (l) { return l.trim(); }).reverse().map(function (l) {
+					var m = LOGLINE.exec(l);
+					return m ? { t: m[1] + " " + m[2] + " " + m[3], msg: m[4] } : { t: "", msg: l };
+				});
 			}
 		},
 		render: function (h) {
-			var vm = this, tr = vm.tr;
+			var vm = this, tr = vm.tr, st = vm.status || {};
+			var hasDns = !!vm.saved.dns_server;
 
 			function card(title, children) {
 				return h("gl-card", { style: css.card, attrs: { title: title } },
 					[h("div", { style: css.body }, children)]);
 			}
-			function button(label, what, handler, primary) {
+			function button(label, what, handler, primary, disabled) {
 				return h("gl-button", {
-					attrs: { type: primary ? "primary" : "default", disabled: !!vm.busy, loading: vm.busy === what },
+					attrs: { type: primary ? "primary" : "default", disabled: !!vm.busy || !!disabled, loading: vm.busy === what },
 					on: { click: handler }
 				}, [label]);
 			}
-			function field(label, input) {
-				return h("el-form-item", { style: css.field, attrs: { label: label } }, [input]);
+			function field(label, input, hint) {
+				return h("el-form-item", { style: css.field, attrs: { label: label } },
+					hint ? [input, h("p", { style: css.hint }, [hint])] : [input]);
 			}
 			function input(key, placeholder) {
 				return h("el-input", {
@@ -777,73 +1212,135 @@ module.exports = (function () {
 					on: { input: function (v) { vm.form[key] = v; } }
 				});
 			}
+			function switcher(key) {
+				return h("gl-switch", {
+					attrs: { value: vm.form[key] },
+					on: { change: function (v) { vm.form[key] = v; } }
+				});
+			}
+			// List of intervals; a plain field if the panel has no el-select
+			function intervalInput() {
+				var comps = vm.$options.components || {};
+				if (!comps.ElSelect && !comps["el-select"]) return input("interval", "300");
+				var values = INTERVALS.slice(), cur = Number(vm.form.interval);
+				if (cur && values.indexOf(cur) < 0) values.push(cur);
+				values.sort(function (a, b) { return a - b; });
+				return h("el-select", {
+					props: { value: String(vm.form.interval) },
+					on: { input: function (v) { vm.form.interval = v; }, change: function (v) { vm.form.interval = v; } }
+				}, values.map(function (n) {
+					var label = n % 60 === 0 ? tr("minutes", { n: n / 60 }) : n + " s";
+					return h("el-option", { attrs: { value: String(n), label: label } });
+				}));
+			}
 
-			var status = !vm.enabled ? tr("disabled")
-				: vm.running ? tr("running", { n: vm.form.interval })
+			// ---- Update available
+			var update = vm.updatable ? h("div", { style: css.update }, [
+				h("span", { style: css.updateText }, [tr("update_available", { v: vm.latest, cur: vm.version })]),
+				button(tr("update"), "update", vm.update, true)
+			]) : null;
+
+			// ---- State of the service and of its last pass
+			var color = !vm.enabled ? GREY : vm.running && !st.error ? GREEN : RED;
+			var text = !vm.enabled ? tr("disabled")
+				: vm.running ? tr("running", { n: vm.saved.interval })
 				: tr("stopped");
+			var lines = [h("div", { style: css.state }, [h("span", { style: dot(color) }), tr("service", { s: text })])];
+			if (!hasDns) {
+				lines.push(h("p", { style: css.line }, [tr("need_dns")]));
+			} else {
+				lines.push(h("p", { style: css.line }, [st.time ? tr("last_pass", {
+					t: vm.clock(st.time), total: st.total || 0, changed: st.changed || 0, failed: st.failed || 0
+				}) : tr("no_pass")]));
+				if (st.error) lines.push(h("p", { style: css.error }, [tr(STATUS_ERRORS[st.error] || "err_st_source")]));
+				if (vm.enabled && vm.running && st.next) {
+					lines.push(h("p", { style: css.line }, [tr("next_pass", { t: vm.clock(st.next) })]));
+				}
+			}
+			lines.push(h("div", { style: css.actions }, [button(tr("sync_now"), "sync", vm.syncNow, false, !hasDns)]));
+			if (vm.version) lines.push(h("p", { style: css.hint }, ["ReverseSync · " + tr("version", { v: vm.version })]));
+			var state = card(tr("status_title"), lines);
 
-			var settings = card(tr("settings"), [
-				h("p", { style: css.muted }, [tr("service", { s: status })]),
-				h("el-form", { attrs: { "label-position": "top" }, nativeOn: { submit: function (e) { e.preventDefault(); } } }, [
-					h("div", { style: css.row }, [
-						field(tr("dns"), input("dns_server", "192.168.1.2")),
-						field(tr("interval"), input("interval", "300"))
-					]),
-					h("el-form-item", { attrs: { label: tr("strip") } }, [
-						h("gl-switch", {
-							attrs: { value: vm.form.strip_domain },
-							on: { change: function (v) { vm.form.strip_domain = v; } }
-						})
-					]),
-					h("el-form-item", { attrs: { label: tr("persist") } }, [
-						h("gl-switch", {
-							attrs: { value: vm.form.persist },
-							on: { change: function (v) { vm.form.persist = v; } }
-						}),
-						h("p", { style: css.hint }, [tr("persist_desc")])
-					])
+			// ---- Settings: the essentials, then the rest folded
+			var form = [
+				h("div", { style: css.row }, [
+					field(tr("dns"), input("dns_server", "192.168.1.2")),
+					field(tr("strip"), switcher("strip_domain"))
 				]),
-				h("div", { style: css.actions }, [button(tr("apply"), "apply", vm.apply, true)])
+				h("span", {
+					style: css.toggle,
+					on: { click: function () { vm.advanced = !vm.advanced; } }
+				}, [(vm.advanced ? "▾ " : "▸ ") + tr("advanced")])
+			];
+			if (vm.advanced) {
+				form.push(h("div", { style: css.row }, [
+					field(tr("every"), intervalInput()),
+					field(tr("persist"), switcher("persist"), tr("persist_desc"))
+				]));
+			}
+			var settings = card(tr("settings"), [
+				h("el-form", { attrs: { "label-position": "top" }, nativeOn: { submit: function (e) { e.preventDefault(); } } }, form),
+				h("div", { style: css.actions }, [button(tr("apply"), "apply", vm.apply, true, !vm.dirty())])
 			]);
 
+			// ---- Simulation, and the renames it found
 			var result = [];
 			if (vm.checked) {
 				if (vm.renames.length) {
 					result.push(h("table", { style: css.table }, [
-						h("thead", [h("tr", [tr("device"), tr("ip"), tr("current"), tr("dns_name")].map(function (t) {
-							return h("th", { style: css.th }, [t]);
-						}))]),
+						h("thead", [h("tr", [
+							h("th", { style: css.th }, ["MAC"]),
+							h("th", { style: css.th }, [tr("ip")]),
+							h("th", { style: css.th }, [tr("current")]),
+							h("th", { style: css.arrow }, []),
+							h("th", { style: css.th }, [tr("dns_name")])
+						])]),
 						h("tbody", vm.renames.map(function (r) {
-							return h("tr", [r.mac, r.ip, r.from || tr("empty"), r.to].map(function (t) {
-								return h("td", { style: css.td }, [t]);
-							}));
+							return h("tr", [
+								h("td", { style: css.td }, [r.mac]),
+								h("td", { style: css.td }, [r.ip]),
+								h("td", { style: css.td }, [r.from || tr("empty")]),
+								h("td", { style: css.arrow }, ["→"]),
+								h("td", { style: css.td }, [r.to])
+							]);
 						}))
 					]));
 				}
 				result.push(h("p", { style: css.muted }, [vm.summary ? tr("summary", vm.summary) : tr("no_result")]));
 				if (vm.other.length) result.push(h("pre", { style: css.pre }, [vm.other.join("\n")]));
+				if (vm.renames.length) {
+					result.push(h("div", { style: css.actions }, [
+						button(tr("apply_renames", { n: vm.renames.length }), "sync", vm.syncNow, true)
+					]));
+				}
 			}
 			var simulation = card(tr("simulation"), [
 				h("p", { style: css.muted }, [tr("sim_desc")]),
-				h("div", { style: css.actions }, [
-					button(tr("run_sim"), "check", vm.check, true),
-					button(tr("sync_now"), "sync", vm.syncNow, false)
-				])
+				h("div", { style: css.actions }, [button(tr("run_sim"), "check", vm.check, !vm.checked, !hasDns)])
 			].concat(result));
 
+			// ---- Log, newest first
+			var entries = vm.logLines();
 			var journal = card(tr("log"), [
 				h("div", { style: css.actions }, [button(tr("refresh"), "log", vm.loadLog, false)]),
-				h("pre", { style: css.pre }, [vm.log || tr("log_empty")])
+				entries.length ? h("div", { style: css.logBox }, [h("table", { style: css.logTable }, [h("tbody", entries.map(function (e) {
+					return h("tr", [h("td", { style: css.logTime }, [e.t]), h("td", { style: css.logMsg }, [e.msg])]);
+				}))])]) : h("p", { style: css.muted }, [tr("log_empty")])
 			]);
 
 			return h("div", { style: css.page }, [
 				h("gl-title", { attrs: { title: "ReverseSync" } }, vm.loaded ? [
-					h("gl-switch", { attrs: { value: vm.enabled, disabled: !!vm.busy }, on: { change: vm.toggle } })
+					h("gl-switch", {
+						attrs: { value: vm.enabled, disabled: !!vm.busy || (!vm.enabled && !hasDns) },
+						on: { change: vm.toggle }
+					})
 				] : []),
+				update,
 				h("gl-tips", {
 					attrs: { state: "info" },
 					scopedSlots: { tips: function () { return [tr("tips")]; } }
 				}),
+				vm.loaded ? state : null,
 				vm.loaded ? settings : null,
 				simulation,
 				journal

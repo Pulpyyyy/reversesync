@@ -305,9 +305,19 @@ pick_name() {
 	return 1
 }
 
+# Result of the last real pass, read by the admin panel page ($WORK/status).
+# error: empty, dns (DNS server silent), source (no name source answered) or
+# router (client list unreadable). Uses the counters of sync_once.
+write_status() {
+	[ "$MODE" = run ] || return 0
+	printf 'time=%s\ntotal=%s\nnamed=%s\nchanged=%s\nfailed=%s\nerror=%s\n' \
+		"$(date +%s)" "$total" "$named" "$changed" "$failed" "$1" > "$WORK/status.tmp" &&
+		mv "$WORK/status.tmp" "$WORK/status"
+}
+
 sync_once() {
 	local need_scopes=0 sources_ok=0 c mac key ip alias cls target rest s
-	local total=0 named=0 changed=0 failed=0
+	local total=0 named=0 changed=0 failed=0 dns_down=0
 
 	rm -f "$WORK/reservation" "$WORK/lease" "$WORK/dns" "$WORK/domains"
 	touch "$WORK/reservation" "$WORK/lease" "$WORK/dns" "$WORK/domains"
@@ -317,6 +327,7 @@ sync_once() {
 			sources_ok=1
 		else
 			log "No answer from the DNS server ($DNS_SERVER)"
+			dns_down=1
 			rest=''
 			for s in $SOURCES; do [ "$s" = ptr ] || rest="$rest $s"; done
 			SOURCES=$rest
@@ -329,6 +340,7 @@ sync_once() {
 	case " $SOURCES " in *" dns "*) collect_dns && sources_ok=1 ;; esac
 	if [ "$sources_ok" = 0 ]; then
 		log "No name source answered: nothing is changed"
+		if [ "$dns_down" = 1 ]; then write_status dns; else write_status source; fi
 		return 1
 	fi
 	if [ "$API_SOURCES" = 1 ]; then
@@ -337,6 +349,7 @@ sync_once() {
 
 	if ! gl_call clients get_list; then
 		log "Cannot read the router's client list: $RPC_ERR"
+		write_status router
 		return 1
 	fi
 	jsonfilter -i "$WORK/rpc.json" -e '@.result.clients[*]' > "$WORK/clients.txt" 2>/dev/null
@@ -378,6 +391,7 @@ sync_once() {
 	else
 		say "$total clients, $named named by DNS, nothing to change"
 	fi
+	write_status ''
 	[ "$failed" = 0 ]
 }
 
@@ -418,6 +432,8 @@ daemon_loop() {
 		i=$(uci -q get "$NAME.main.interval")
 		case "$i" in ''|*[!0-9]*) i=300 ;; esac
 		[ "$i" -ge 30 ] || i=30
+		# Time of the next pass, for the admin panel page
+		[ -d "$WORK" ] && echo $(($(date +%s) + i)) > "$WORK/next"
 		sleep "$i" &
 		child=$!
 		wait "$child"

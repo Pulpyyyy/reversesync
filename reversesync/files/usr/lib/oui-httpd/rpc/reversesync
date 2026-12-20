@@ -12,6 +12,8 @@ local BIN = "/usr/sbin/reversesync"
 -- Output of the jobs started in the background (dry run, sync)
 local JOB_DIR = "/tmp/reversesync-ui"
 local JOBS = { check = BIN .. " check", sync = BIN .. " run" }
+-- Work directory of the service: status of the last pass, next pass
+local WORK_DIR = "/tmp/reversesync"
 
 -- Short command: full output (stdout and stderr). Commands are fixed
 -- strings: no value received from the page is ever inserted into them.
@@ -42,6 +44,36 @@ local function is_ipv4(s)
     return true
 end
 
+-- ------------------------------------------------------------- updates ---
+
+local REPO = "https://github.com/Pulpyyyy/reversesync"
+-- The update runs as a procd service of its own: the install may restart
+-- nginx, and procd stops a service with every process of its cgroup (the
+-- page's own requests included). Fixed command, no value from the page.
+local UPDATE_SERVICE = '{"name":"reversesync-update","instances":{"update":{"command":' ..
+    '["/bin/sh","-c","REVERSESYNC_RESTORE=update /bin/sh /usr/share/reversesync/restore' ..
+    ' > ' .. JOB_DIR .. '/update.tmp 2>&1; mv ' .. JOB_DIR .. '/update.tmp ' .. JOB_DIR .. '/update"]}}}'
+
+-- "1.0.2" -> { 1, 0, 2 }; nil for anything else (pre-releases included)
+local function parse_version(v)
+    local a, b, c = tostring(v or ""):match("^(%d+)%.(%d+)%.(%d+)$")
+    if not a then return nil end
+    return { tonumber(a), tonumber(b), tonumber(c) }
+end
+
+-- a < b, both parsed
+local function older(a, b)
+    for i = 1, 3 do
+        if a[i] ~= b[i] then return a[i] < b[i] end
+    end
+    return false
+end
+
+local function installed_version()
+    local data = read_file(BIN) or ""
+    return data:match("\nVERSION=([%w%.%-]+)") or ""
+end
+
 local function service_running()
     -- [r]: the pattern does not match the shell's own command line
     return sh("pgrep -f '/usr/sbin/[r]eversesync daemon'"):match("%d") ~= nil
@@ -70,6 +102,36 @@ function M.get_config()
         persist = c:get(NAME, "main", "persist") ~= "0",
         running = service_running()
     }
+end
+
+--[[
+    @method-type: call
+    @method-name: get_status
+    @method-desc: Result of the service's last pass, and time of the next one
+                  (times in seconds since 1970, from the router's clock)
+
+    @out number   ?time        last pass (absent before the first one)
+    @out number   ?total       clients
+    @out number   ?named       clients named by the DNS
+    @out number   ?changed     clients renamed
+    @out number   ?failed      renames that failed
+    @out string   ?error       dns, source or router when the pass failed
+    @out number   ?next        next pass, while the service runs
+    @out bool     running      the daemon is running
+--]]
+function M.get_status()
+    local r = { running = service_running() }
+    for k, v in (read_file(WORK_DIR .. "/status") or ""):gmatch("(%w+)=([^\n]*)") do
+        if k == "error" then
+            if v ~= "" then r.error = v end
+        elseif k == "time" or k == "total" or k == "named" or k == "changed" or k == "failed" then
+            r[k] = tonumber(v)
+        end
+    end
+    if r.running then
+        r.next = tonumber(read_file(WORK_DIR .. "/next") or "")
+    end
+    return r
 end
 
 --[[
@@ -158,7 +220,7 @@ end
 --]]
 function M.get_result(params)
     local job = type(params) == "table" and params.job
-    if not JOBS[job] then
+    if not JOBS[job] and job ~= "update" then
         return { err_code = -1, err_id = "bad_job", err_msg = "unknown job" }
     end
     local data = read_file(JOB_DIR .. "/" .. job)
@@ -166,6 +228,48 @@ function M.get_result(params)
         return { done = false }
     end
     return { done = true, output = data }
+end
+
+--[[
+    @method-type: call
+    @method-name: check_update
+    @method-desc: Installed version, and latest stable release on GitHub
+                  (where releases/latest redirects to)
+
+    @out string  installed    installed version
+    @out string  latest       latest stable version, empty when unknown
+    @out bool    update       the installed version is older than latest
+--]]
+function M.check_update()
+    local installed = installed_version()
+    local url = sh("curl -fsS -o /dev/null --connect-timeout 10 --max-time 20 -w '%{redirect_url}' " ..
+        REPO .. "/releases/latest")
+    local latest = url:match("/releases/tag/v(%d+%.%d+%.%d+)%s*$") or ""
+    local a, b = parse_version(installed), parse_version(latest)
+    return {
+        installed = installed,
+        latest = latest,
+        update = (a ~= nil and b ~= nil and older(a, b))
+    }
+end
+
+--[[
+    @method-type: call
+    @method-name: update
+    @method-desc: Installs the latest release from GitHub, in the background;
+                  get the result with get_result (job "update"): "ok" on
+                  success. The admin panel may restart meanwhile.
+
+    @out number  ?err_code
+    @out string  ?err_msg
+--]]
+function M.update()
+    sh("mkdir -p " .. JOB_DIR .. " && rm -f " .. JOB_DIR .. "/update " .. JOB_DIR .. "/update.tmp")
+    -- A finished run stays registered: remove it, or "set" would not start
+    -- the same instance again
+    sh("ubus call service delete '{\"name\":\"reversesync-update\"}'")
+    sh("ubus call service set '" .. UPDATE_SERVICE .. "'")
+    return {}
 end
 
 --[[

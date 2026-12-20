@@ -31,6 +31,11 @@ jobs:
           sh tests/test_daemon.sh 'busybox sh'
       - name: Page syntax
         run: node --check reversesync/ui/gl-sdk4-ui-reversesync.common.js
+      # The page's backend runs in the firmware's nginx (Lua 5.1 / LuaJIT)
+      - name: Backend syntax
+        run: |
+          sudo apt-get install -y -qq lua5.1 >/dev/null
+          luac5.1 -p reversesync/files/usr/lib/oui-httpd/rpc/reversesync
 
   build:
     needs: test
