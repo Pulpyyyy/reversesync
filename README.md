@@ -18,7 +18,7 @@ Every few minutes (5 by default) the service:
 
 Your DNS server is the only reference. A name typed by hand on the Clients page is replaced at the next pass: rename the device on your DHCP/DNS server instead. Only the icon is set by hand.
 
-Names are cleaned up for the admin panel: domain removed (`nas` rather than `nas.home.lan`, optional), 32 characters at most, no `,` or `"`. Names that are only a MAC address (`D8-D6-68-00-00-01`, as some DHCP servers create for devices without a name) are skipped.
+Names are cleaned up for the admin panel: domain removed (`nas` rather than `nas.home.lan`, optional), 32 characters at most, unsafe characters removed (see [Security](#security)). Names that are only a MAC address (`D8-D6-68-00-00-01`, as some DHCP servers create for devices without a name) are skipped.
 
 ## Requirements
 
@@ -117,7 +117,7 @@ apk del reversesync
 
 ## Coming from technitium-sync
 
-ReverseSync is the public version of `technitium-sync`. Installing it takes over the settings of `technitium-sync` and stops the old service. Then remove the old package:
+ReverseSync is the public version of `technitium-sync`, an earlier build. Install ReverseSync **before** removing the old package: the install takes over the settings of `technitium-sync` (once, while ReverseSync has no DNS server set) and stops the old service. Then remove the old package:
 
 ```sh
 apk del technitium-sync
