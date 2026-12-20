@@ -1,0 +1,181 @@
+--[[
+    @object-name: reversesync
+    @object-desc: Client names from reverse DNS (Applications page)
+--]]
+local uci = require "uci"
+local fs = require "oui.fs"
+
+local M = {}
+
+local NAME = "reversesync"
+local BIN = "/usr/sbin/reversesync"
+-- Output of the jobs started in the background (dry run, sync)
+local JOB_DIR = "/tmp/reversesync-ui"
+local JOBS = { check = BIN .. " check", sync = BIN .. " run" }
+
+-- Short command: full output (stdout and stderr). Commands are fixed
+-- strings: no value received from the page is ever inserted into them.
+-- (ngx.pipe on the GL firmware has no set_timeouts: io.popen instead.)
+local function sh(cmd)
+    local f = io.popen(cmd .. " 2>&1")
+    if not f then return "" end
+    local out = f:read("*a") or ""
+    f:close()
+    return out
+end
+
+local function read_file(path)
+    local f = io.open(path, "r")
+    if not f then return nil end
+    local data = f:read("*a")
+    f:close()
+    return data
+end
+
+local function is_ipv4(s)
+    if type(s) ~= "string" then return false end
+    local a, b, c, d = s:match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")
+    if not a then return false end
+    for _, n in ipairs({ a, b, c, d }) do
+        if tonumber(n) > 255 then return false end
+    end
+    return true
+end
+
+local function service_running()
+    -- [r]: the pattern does not match the shell's own command line
+    return sh("pgrep -f '/usr/sbin/[r]eversesync daemon'"):match("%d") ~= nil
+end
+
+--[[
+    @method-type: call
+    @method-name: get_config
+    @method-desc: Service settings and daemon state
+
+    @out bool     enabled        service enabled
+    @out string   dns_server     DNS server queried for PTR records
+    @out number   interval       seconds between two passes
+    @out bool     strip_domain   short name without the domain
+    @out bool     running        the daemon is running
+    @in-example:  {"jsonrpc":"2.0","id":1,"method":"call","params":["","reversesync","get_config",{}]}
+--]]
+function M.get_config()
+    local c = uci.cursor()
+    return {
+        enabled = c:get(NAME, "main", "enabled") == "1",
+        dns_server = c:get(NAME, "main", "dns_server") or "",
+        interval = tonumber(c:get(NAME, "main", "interval")) or 300,
+        strip_domain = c:get(NAME, "main", "strip_domain") ~= "0",
+        running = service_running()
+    }
+end
+
+--[[
+    @method-type: call
+    @method-name: set_config
+    @method-desc: Saves the settings and restarts the service
+
+    @in bool     enabled
+    @in string   dns_server
+    @in number   interval        30 minimum
+    @in bool     strip_domain
+    @out number  ?err_code       -1: value refused
+    @out string  ?err_msg
+--]]
+function M.set_config(params)
+    if type(params) ~= "table" then
+        return { err_code = -1, err_id = "bad_params", err_msg = "missing parameters" }
+    end
+
+    -- Everything is checked before anything is changed
+    local interval = params.interval ~= nil and tonumber(params.interval)
+    if params.dns_server ~= nil and not is_ipv4(params.dns_server) then
+        return { err_code = -1, err_id = "bad_ip", err_msg = "invalid IPv4 address for the DNS server" }
+    end
+    if params.interval ~= nil and (not interval or interval ~= math.floor(interval) or interval < 30) then
+        return { err_code = -1, err_id = "bad_interval", err_msg = "invalid interval (30 seconds minimum)" }
+    end
+
+    local c = uci.cursor()
+    if params.dns_server ~= nil then
+        c:set(NAME, "main", "dns_server", params.dns_server)
+    end
+    if interval then
+        c:set(NAME, "main", "interval", string.format("%d", interval))
+    end
+    if params.strip_domain ~= nil then
+        c:set(NAME, "main", "strip_domain", params.strip_domain and "1" or "0")
+    end
+    if params.enabled ~= nil then
+        c:set(NAME, "main", "enabled", params.enabled and "1" or "0")
+    end
+
+    c:commit(NAME)
+    fs.sync()
+    sh("/etc/init.d/" .. NAME .. " restart")
+    return {}
+end
+
+--[[
+    @method-type: call
+    @method-name: start
+    @method-desc: Starts the dry run (check) or a sync (sync) in the
+                  background; get the result with get_result
+
+    @in string   job          check or sync
+    @out number  ?err_code
+    @out string  ?err_msg
+--]]
+function M.start(params)
+    local job = type(params) == "table" and params.job
+    local cmd = JOBS[job]
+    if not cmd then
+        return { err_code = -1, err_id = "bad_job", err_msg = "unknown job" }
+    end
+    local out = JOB_DIR .. "/" .. job
+    -- The output is written to .tmp then renamed: get_result never sees a
+    -- partial result. The "&" returns at once.
+    sh("mkdir -p " .. JOB_DIR .. " && rm -f " .. out .. " " .. out .. ".tmp" ..
+       " && ( " .. cmd .. " > " .. out .. ".tmp 2>&1; mv " .. out .. ".tmp " .. out ..
+       " ) </dev/null >/dev/null 2>&1 &")
+    return {}
+end
+
+--[[
+    @method-type: call
+    @method-name: get_result
+    @method-desc: Result of a job started with start
+
+    @in string   job          check or sync
+    @out bool    done         the job has finished
+    @out string  output       its output (when done)
+--]]
+function M.get_result(params)
+    local job = type(params) == "table" and params.job
+    if not JOBS[job] then
+        return { err_code = -1, err_id = "bad_job", err_msg = "unknown job" }
+    end
+    local data = read_file(JOB_DIR .. "/" .. job)
+    if data == nil then
+        return { done = false }
+    end
+    return { done = true, output = data }
+end
+
+--[[
+    @method-type: call
+    @method-name: get_log
+    @method-desc: Last lines of the service log
+
+    @out string  log
+--]]
+function M.get_log()
+    local lines = {}
+    for line in sh("logread -e " .. NAME):gmatch("[^\n]+") do
+        lines[#lines + 1] = line
+    end
+    local first = math.max(1, #lines - 99)
+    return { log = table.concat(lines, "\n", first) }
+end
+
+return M

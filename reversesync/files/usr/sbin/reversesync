@@ -1,0 +1,469 @@
+#!/bin/sh
+# reversesync: names the devices on the Clients page of a GL.iNet router
+# after the reverse DNS (PTR) records of your own DNS server, for networks
+# where DHCP and DNS run on another machine (Technitium, Pi-hole, AdGuard
+# Home, Unbound, Windows Server...).
+#
+# The DNS server is the only reference: the name of each device always comes
+# from it. Only the icon (device type) is set by hand in the router's admin
+# panel, and it is kept.
+#
+# Usage: reversesync [run|check|daemon] [-v]
+
+NAME=reversesync
+VERSION=1.0.0
+SID_FILE=/var/run/reversesync.sid
+WORK=/tmp/reversesync
+LOCK_DIR=/var/lock/reversesync.lock
+
+. /lib/functions.sh
+. /usr/share/libubox/jshn.sh
+
+MODE=run
+VERBOSE=0
+INTERACTIVE=0
+[ -t 1 ] && INTERACTIVE=1
+SID=''
+RPC_ERR=''
+
+# -------------------------------------------------------------------- log ---
+
+say() { [ "$INTERACTIVE" = 1 ] && printf '%s\n' "$*"; return 0; }
+log() { logger -t "$NAME" -- "$*"; say "$*"; }
+dbg() { [ "$VERBOSE" = 1 ] && log "$*"; return 0; }
+
+# ---------------------------------------------------------- configuration ---
+
+add_source() { SOURCES="$SOURCES $1"; }
+add_zone() { ZONES="$ZONES $1"; }
+
+load_config() {
+	SOURCES=''
+	ZONES=''
+	config_load "$NAME"
+	config_get DNS_SERVER main dns_server ''
+	config_get TECH_URL main url ''
+	config_get TOKEN main token ''
+	config_get_bool STRIP main strip_domain 1
+	config_get ROUTER_URL main router_url 'https://127.0.0.1'
+	config_get GL_USER main username root
+	config_get GL_PASS main password ''
+	cfg_verbose=0
+	config_get_bool cfg_verbose main verbose 0
+	config_list_foreach main source add_source
+	config_list_foreach main zone add_zone
+	[ "$cfg_verbose" = 1 ] && VERBOSE=1
+	[ -n "$SOURCES" ] || SOURCES='ptr'
+	# Sources read through the Technitium HTTP API (token required)
+	API_SOURCES=0
+	case " $SOURCES " in *" reservation "*|*" lease "*|*" dns "*) API_SOURCES=1 ;; esac
+	TECH_URL=${TECH_URL%/}
+	ROUTER_URL=${ROUTER_URL%/}
+}
+
+# -------------------------------------------------------------- utilities ---
+
+# jget <json object> <path>: value of a field, empty if missing
+jget() { jsonfilter -s "$1" -e "@.$2" 2>/dev/null; }
+
+# aa-bb-cc... or AA:BB:... -> aa:bb:cc:dd:ee:ff
+norm_mac() { printf '%s' "$1" | tr 'ABCDEF-' 'abcdef:'; }
+
+# add_entry <file> <key> <name>: appends "key<TAB>name" if both are set
+add_entry() {
+	[ -n "$2" ] && [ -n "$3" ] && printf '%s\t%s\n' "$2" "$3" >> "$1"
+	return 0
+}
+
+# lookup <file> <key>: first name stored for the key
+lookup() {
+	[ -s "$1" ] || return 0
+	awk -F '\t' -v k="$2" '$1 == k { print $2; exit }' "$1"
+}
+
+# A name the GL admin panel accepts: 32 characters at most, no , nor ".
+clean_name() {
+	local n="$1"
+	[ "$STRIP" = 1 ] && n=${n%%.*}
+	printf '%s' "$n" | tr -d '",\\\000-\037' | cut -c1-32
+}
+
+# ------------------------------------------- Technitium HTTP API (optional) ---
+
+# tech_fetch <file> <path> [curl arguments...]: authenticated GET, status=ok
+tech_fetch() {
+	local out="$1" path="$2" status
+	shift 2
+	if ! curl -fsS -m 20 -G -H "Authorization: Bearer $TOKEN" "$@" \
+		-o "$out" "$TECH_URL$path" </dev/null 2>"$WORK/curl.err"; then
+		log "Technitium API unreachable ($path): $(cat "$WORK/curl.err")"
+		return 1
+	fi
+	status=$(jsonfilter -i "$out" -e '@.status' 2>/dev/null)
+	[ "$status" = ok ] && return 0
+	log "Technitium API refused $path: ${status:-unreadable answer} $(jsonfilter -i "$out" -e '@.errorMessage' 2>/dev/null)"
+	return 1
+}
+
+# DHCP scopes: reservations (MAC -> name) and domains (for the DNS zones).
+collect_scopes() {
+	local scope o
+	tech_fetch "$WORK/scopes.json" /api/dhcp/scopes/list || return 1
+	jsonfilter -i "$WORK/scopes.json" -e '@.response.scopes[*].name' > "$WORK/scopes.txt" 2>/dev/null
+	while IFS= read -r scope; do
+		[ -n "$scope" ] || continue
+		tech_fetch "$WORK/scope.json" /api/dhcp/scopes/get --data-urlencode "name=$scope" || continue
+		jsonfilter -i "$WORK/scope.json" -e '@.response.domainName' >> "$WORK/domains" 2>/dev/null
+		jsonfilter -i "$WORK/scope.json" -e '@.response.reservedLeases[*]' > "$WORK/objs" 2>/dev/null
+		while IFS= read -r o; do
+			add_entry "$WORK/reservation" "$(norm_mac "$(jget "$o" hardwareAddress)")" "$(jget "$o" hostName)"
+		done < "$WORK/objs"
+	done < "$WORK/scopes.txt"
+	return 0
+}
+
+# Current DHCP leases (MAC -> host name sent by the device).
+collect_leases() {
+	local o
+	tech_fetch "$WORK/leases.json" /api/dhcp/leases/list || return 1
+	jsonfilter -i "$WORK/leases.json" -e '@.response.leases[*]' > "$WORK/objs" 2>/dev/null
+	while IFS= read -r o; do
+		add_entry "$WORK/lease" "$(norm_mac "$(jget "$o" hardwareAddress)")" "$(jget "$o" hostName)"
+	done < "$WORK/objs"
+	return 0
+}
+
+# A records of the zones (IP -> name), for devices with a static IP.
+collect_dns() {
+	local zones="$ZONES" zone o n got=1
+	[ -n "$zones" ] || zones=$(grep -v '^$' "$WORK/domains" 2>/dev/null | sort -u)
+	if [ -z "$zones" ]; then
+		log "No DNS zone: add \"list zone\" to the configuration (no domain in the DHCP scopes)"
+		return 1
+	fi
+	for zone in $zones; do
+		tech_fetch "$WORK/zone.json" /api/zones/records/get --data-urlencode "domain=$zone" \
+			--data-urlencode "zone=$zone" --data-urlencode listZone=true || continue
+		got=0
+		jsonfilter -i "$WORK/zone.json" -e '@.response.records[*]' > "$WORK/objs" 2>/dev/null
+		while IFS= read -r o; do
+			[ "$(jget "$o" type)" = A ] || continue
+			[ "$(jget "$o" disabled)" = true ] && continue
+			n=$(jget "$o" name)
+			case "$n" in "$zone"|\*.*) continue ;; esac
+			add_entry "$WORK/dns" "$(jget "$o" rData.ipAddress)" "${n%."$zone"}"
+		done < "$WORK/objs"
+	done
+	return $got
+}
+
+# ------------------------------------------------------- reverse DNS (PTR) ---
+
+# ptr_lookup <ip>: reverse name given by the DNS server (no credentials).
+# DHCP servers that update DNS create this PTR record for every lease.
+ptr_lookup() {
+	nslookup "$1" "$DNS_SERVER" 2>/dev/null \
+		| sed -n 's/.*name = \(.*\)$/\1/p' | head -n 1 | sed 's/\.$//'
+}
+
+# Does the DNS server answer? (NXDOMAIN counts as an answer)
+dns_alive() {
+	case "$(nslookup "$DNS_SERVER" "$DNS_SERVER" 2>&1)" in
+		*"timed out"*|*"can't resolve"*|*"no servers"*) return 1 ;;
+	esac
+	return 0
+}
+
+# ------------------------------------------------------------ router (RPC) ---
+
+# rpc_post <json body>: answer in $WORK/rpc.json, error in RPC_ERR
+rpc_post() {
+	RPC_ERR=''
+	if ! curl -sS -k -m 20 -H 'Content-Type: application/json' --data-binary "$1" \
+		-o "$WORK/rpc.json" "$ROUTER_URL/rpc" </dev/null 2>"$WORK/curl.err"; then
+		RPC_ERR="router unreachable: $(cat "$WORK/curl.err")"
+		return 1
+	fi
+	if jsonfilter -i "$WORK/rpc.json" -e '@.error' >/dev/null 2>&1; then
+		RPC_ERR=$(jsonfilter -i "$WORK/rpc.json" -e '@.error.message' 2>/dev/null)
+		[ -n "$RPC_ERR" ] || RPC_ERR=$(jsonfilter -i "$WORK/rpc.json" -e '@.error' 2>/dev/null)
+		return 1
+	fi
+	jsonfilter -i "$WORK/rpc.json" -e '@.result' >/dev/null 2>&1 && return 0
+	RPC_ERR="unexpected answer: $(head -c 200 "$WORK/rpc.json")"
+	return 1
+}
+
+# rpc_body <method> [key value]...: {"method":...,"params":{key:value...}}
+rpc_body() {
+	local method="$1"
+	shift
+	json_init
+	json_add_string jsonrpc 2.0
+	json_add_int id 1
+	json_add_string method "$method"
+	json_add_object params
+	while [ $# -ge 2 ]; do json_add_string "$1" "$2"; shift 2; done
+	json_close_object
+	json_dump
+}
+
+# call_body <module> <function> [key value]...: {"method":"call","params":[sid,...]}
+call_body() {
+	json_init
+	json_add_string jsonrpc 2.0
+	json_add_int id 1
+	json_add_string method call
+	json_add_array params
+	json_add_string '' "$SID"
+	json_add_string '' "$1"
+	json_add_string '' "$2"
+	shift 2
+	json_add_object ''
+	while [ $# -ge 2 ]; do json_add_string "$1" "$2"; shift 2; done
+	json_close_object
+	json_close_array
+	json_dump
+}
+
+# gl_cipher <alg> <salt>: crypt(password, "$alg$salt$"). On the router this
+# is the account's line in /etc/shadow: no password needs to be stored.
+gl_cipher() {
+	local alg="$1" salt="$2" h m
+	h=$(awk -F: -v u="$GL_USER" '$1 == u { print $2 }' /etc/shadow 2>/dev/null)
+	case "$h" in "\$$alg\$$salt\$"*) printf '%s' "$h"; return 0 ;; esac
+	[ -n "$GL_PASS" ] || return 1
+	h=$(openssl passwd -"$alg" -salt "$salt" "$GL_PASS" 2>/dev/null)
+	case "$h" in "\$$alg\$$salt\$"*) printf '%s' "$h"; return 0 ;; esac
+	case "$alg" in 1) m=md5 ;; 5) m=sha256 ;; 6) m=sha512 ;; *) return 1 ;; esac
+	h=$(mkpasswd -m "$m" -S "$salt" "$GL_PASS" 2>/dev/null)
+	case "$h" in "\$$alg\$$salt\$"*) printf '%s' "$h"; return 0 ;; esac
+	return 1
+}
+
+# Challenge login, like the admin panel: hash = H(user:crypt:nonce).
+gl_login() {
+	local alg salt nonce hm cipher sum hash
+	SID=''
+	if ! rpc_post "$(rpc_body challenge username "$GL_USER")"; then
+		log "Login challenge refused by the router: $RPC_ERR"
+		return 1
+	fi
+	alg=$(jsonfilter -i "$WORK/rpc.json" -e '@.result.alg')
+	salt=$(jsonfilter -i "$WORK/rpc.json" -e '@.result.salt')
+	nonce=$(jsonfilter -i "$WORK/rpc.json" -e '@.result.nonce')
+	hm=$(sed -n 's/.*"hash-method" *: *"\([a-z0-9]*\)".*/\1/p' "$WORK/rpc.json")
+	if ! cipher=$(gl_cipher "$alg" "$salt"); then
+		log "Cannot compute the password hash of \"$GL_USER\" (neither /etc/shadow nor the password option)"
+		return 1
+	fi
+	case "$hm" in sha256) sum=sha256sum ;; *) sum=md5sum ;; esac
+	hash=$(printf '%s' "$GL_USER:$cipher:$nonce" | $sum | cut -d' ' -f1)
+	if ! rpc_post "$(rpc_body login username "$GL_USER" hash "$hash")"; then
+		log "Router login refused: $RPC_ERR"
+		return 1
+	fi
+	SID=$(jsonfilter -i "$WORK/rpc.json" -e '@.result.sid')
+	[ -n "$SID" ] || { log "The router returned no session"; return 1; }
+	( umask 077; printf '%s' "$SID" > "$SID_FILE" )
+	dbg "Router session opened"
+}
+
+# gl_call <module> <function> [key value]...: reuses the cached session and
+# logs in again once if it has expired.
+gl_call() {
+	[ -n "$SID" ] || SID=$(cat "$SID_FILE" 2>/dev/null)
+	[ -n "$SID" ] && rpc_post "$(call_body "$@")" && return 0
+	case "$RPC_ERR" in "router unreachable"*) return 1 ;; esac
+	gl_login || return 1
+	rpc_post "$(call_body "$@")"
+}
+
+# ------------------------------------------------------------------- sync ---
+
+# pick_name <mac> <ip>: first name found, in the order of the sources
+pick_name() {
+	local src n
+	for src in $SOURCES; do
+		n=''
+		case "$src" in
+			reservation|lease) n=$(lookup "$WORK/$src" "$1") ;;
+			dns) [ -n "$2" ] && n=$(lookup "$WORK/dns" "$2") ;;
+			ptr) [ -n "$2" ] && n=$(ptr_lookup "$2") ;;
+		esac
+		n=$(clean_name "$n")
+		# Name made up from the MAC address (device without a name): useless
+		case "$n" in ??-??-??-??-??-??|??-??-??-??-??-??.*|??:??:??:??:??:??) n='' ;; esac
+		[ -n "$n" ] && { printf '%s' "$n"; return 0; }
+	done
+	return 1
+}
+
+sync_once() {
+	local need_scopes=0 sources_ok=0 c mac key ip alias cls target rest s
+	local total=0 named=0 changed=0 failed=0
+
+	rm -f "$WORK/reservation" "$WORK/lease" "$WORK/dns" "$WORK/domains"
+	touch "$WORK/reservation" "$WORK/lease" "$WORK/dns" "$WORK/domains"
+
+	case " $SOURCES " in *" ptr "*)
+		if dns_alive; then
+			sources_ok=1
+		else
+			log "No answer from the DNS server ($DNS_SERVER)"
+			rest=''
+			for s in $SOURCES; do [ "$s" = ptr ] || rest="$rest $s"; done
+			SOURCES=$rest
+		fi
+	esac
+	case " $SOURCES " in *" reservation "*) need_scopes=1 ;; esac
+	case " $SOURCES " in *" dns "*) [ -n "$ZONES" ] || need_scopes=1 ;; esac
+	if [ "$need_scopes" = 1 ] && collect_scopes; then sources_ok=1; fi
+	case " $SOURCES " in *" lease "*) collect_leases && sources_ok=1 ;; esac
+	case " $SOURCES " in *" dns "*) collect_dns && sources_ok=1 ;; esac
+	if [ "$sources_ok" = 0 ]; then
+		log "No name source answered: nothing is changed"
+		return 1
+	fi
+	if [ "$API_SOURCES" = 1 ]; then
+		say "Technitium API: $(wc -l < "$WORK/reservation") reservations, $(wc -l < "$WORK/lease") leases, $(wc -l < "$WORK/dns") A records"
+	fi
+
+	if ! gl_call clients get_list; then
+		log "Cannot read the router's client list: $RPC_ERR"
+		return 1
+	fi
+	jsonfilter -i "$WORK/rpc.json" -e '@.result.clients[*]' > "$WORK/clients.txt" 2>/dev/null
+
+	while IFS= read -r c; do
+		mac=$(jget "$c" mac)
+		[ -n "$mac" ] || continue
+		total=$((total + 1))
+		key=$(norm_mac "$mac")
+		ip=$(jget "$c" ip)
+		target=$(pick_name "$key" "$ip") || continue
+		named=$((named + 1))
+		alias=$(jget "$c" alias)
+		cls=$(jget "$c" class)
+		[ "$alias" = "$target" ] && continue
+
+		if [ "$MODE" = check ]; then
+			changed=$((changed + 1))
+			# Parsed by the admin panel page: keep this format
+			say "  rename $mac ${ip:--} \"$alias\" -> \"$target\""
+			continue
+		fi
+
+		# class is sent back unchanged: the icon chosen by hand is kept
+		if gl_call clients set_info mac "$mac" alias "$target" class "$cls"; then
+			changed=$((changed + 1))
+			log "$mac (${ip:--}): \"$alias\" -> \"$target\""
+		else
+			failed=$((failed + 1))
+			log "Failed to rename $mac: $RPC_ERR"
+		fi
+	done < "$WORK/clients.txt"
+
+	if [ "$MODE" = check ]; then
+		# Parsed by the admin panel page: keep this format
+		say "Dry run: $total clients, $named named by DNS, $changed to rename"
+	elif [ "$changed" -gt 0 ] || [ "$failed" -gt 0 ] || [ "$VERBOSE" = 1 ]; then
+		log "$total clients, $named named by DNS, $changed renamed, $failed failed"
+	else
+		say "$total clients, $named named by DNS, nothing to change"
+	fi
+	[ "$failed" = 0 ]
+}
+
+# ------------------------------------------------------------------- lock ---
+
+release_lock() { rm -rf "$LOCK_DIR"; }
+
+acquire_lock() {
+	local pid
+	if mkdir "$LOCK_DIR" 2>/dev/null; then
+		echo $$ > "$LOCK_DIR/pid"
+		trap release_lock EXIT
+		trap 'exit 1' INT TERM
+		return 0
+	fi
+	pid=$(cat "$LOCK_DIR/pid" 2>/dev/null)
+	[ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && return 1
+	rm -rf "$LOCK_DIR"
+	mkdir "$LOCK_DIR" 2>/dev/null || return 1
+	echo $$ > "$LOCK_DIR/pid"
+	trap release_lock EXIT
+	trap 'exit 1' INT TERM
+}
+
+# ----------------------------------------------------------------- daemon ---
+
+daemon_loop() {
+	local i
+	trap 'exit 0' INT TERM
+	while :; do
+		"$0" run
+		i=$(uci -q get "$NAME.main.interval")
+		case "$i" in ''|*[!0-9]*) i=300 ;; esac
+		[ "$i" -ge 30 ] || i=30
+		# sleep in the background: stopping the service does not wait for it
+		sleep "$i" &
+		wait $!
+	done
+}
+
+usage() {
+	cat <<EOF
+$NAME $VERSION: GL.iNet client names from your DNS server's reverse DNS
+
+  $NAME run      sync once (default)
+  $NAME check    dry run: shows what would be renamed, changes nothing
+  $NAME daemon   loop used by the service (/etc/init.d/$NAME)
+
+  -v             verbose log
+EOF
+}
+
+# ------------------------------------------------------------------- main ---
+
+cmd=${1:-run}
+[ $# -gt 0 ] && shift
+for a in "$@"; do
+	case "$a" in
+		-v|--verbose) VERBOSE=1 ;;
+		*) usage >&2; exit 2 ;;
+	esac
+done
+
+case "$cmd" in
+	run) MODE=run ;;
+	check) MODE=check; INTERACTIVE=1 ;;
+	daemon) daemon_loop; exit 0 ;;
+	-h|--help|help) usage; exit 0 ;;
+	*) usage >&2; exit 2 ;;
+esac
+
+load_config
+
+for tool in curl jsonfilter nslookup; do
+	command -v "$tool" >/dev/null 2>&1 && continue
+	log "\"$tool\" is missing on the router (apk add $tool, or opkg install $tool)"
+	exit 1
+done
+case " $SOURCES " in *" ptr "*)
+	if [ -z "$DNS_SERVER" ]; then
+		log "No DNS server set: fill in the dns_server option (or the ReverseSync page)"
+		exit 1
+	fi
+esac
+if [ "$API_SOURCES" = 1 ] && { [ -z "$TOKEN" ] || [ -z "$TECH_URL" ]; }; then
+	log "The reservation, lease and dns sources need the Technitium API (url and token options)"
+	exit 1
+fi
+
+mkdir -p "$WORK" && chmod 700 "$WORK"
+if ! acquire_lock; then
+	say "A sync is already running."
+	exit 0
+fi
+sync_once

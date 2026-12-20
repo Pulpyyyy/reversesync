@@ -1,0 +1,52 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -s sh -e SC3043,SC1091 reversesync/files/usr/sbin/reversesync reversesync/files/etc/init.d/reversesync tests/test_functions.sh
+      - name: Name functions
+        run: sh tests/test_functions.sh
+      - name: Page syntax
+        run: node --check reversesync/ui/gl-sdk4-ui-reversesync.common.js
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # The package is noarch (PKGARCH:=all): any OpenWrt 25 SDK builds it.
+      - name: Build the apk with the OpenWrt SDK
+        run: |
+          mkdir -p out
+          chmod -R a+rwX reversesync out
+          docker run --rm \
+            -v "$PWD/reversesync:/builder/package/reversesync" \
+            -v "$PWD/out:/builder/bin" \
+            openwrt/sdk:x86-64-25.12.6 bash -c \
+            './setup.sh && make defconfig && make package/reversesync/compile V=s'
+          find out -name 'reversesync-*.apk' -exec cp {} . \;
+          ls -l reversesync-*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reversesync-apk
+          path: reversesync-*.apk
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" reversesync-*.apk --title "ReverseSync $GITHUB_REF_NAME" --generate-notes

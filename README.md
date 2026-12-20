@@ -1,0 +1,137 @@
+# ReverseSync
+
+**Real device names on your GL.iNet router, taken from your own DNS server.**
+
+When DHCP and DNS run on another machine (Technitium DNS, Pi-hole, AdGuard Home, Unbound, Windows Server…), the router only sees MAC addresses and made-up host names on its **Clients** page. ReverseSync looks up the reverse DNS name (PTR) of each client's IP on your DNS server and writes it on the Clients page. It runs on the router and adds a page under **Applications**.
+
+![ReverseSync page in the admin panel](docs/page.png)
+
+*Screenshot with fictional devices.*
+
+## How it works
+
+Every few minutes (5 by default) the service:
+
+1. reads the client list of the router through its local admin API;
+2. asks your DNS server for the PTR record of each client's IP (`nslookup <ip> <dns server>`);
+3. renames the clients whose name differs, and keeps the icon (device type) chosen in the admin panel.
+
+Your DNS server is the only reference. A name typed by hand on the Clients page is replaced at the next pass: rename the device on your DHCP/DNS server instead. Only the icon is set by hand.
+
+Names are cleaned up for the admin panel: domain removed (`nas` rather than `nas.home.lan`, optional), 32 characters at most, no `,` or `"`. Names that are only a MAC address (`D8-D6-68-00-00-01`, as some DHCP servers create for devices without a name) are skipped.
+
+## Requirements
+
+- A GL.iNet router on firmware 4.x based on **OpenWrt 25** (package manager `apk`), in **router mode**.
+- A DNS server that answers reverse lookups for your LAN addresses. Check from any computer:
+  ```sh
+  nslookup 192.168.1.20 192.168.1.2   # a client IP, then your DNS server
+  ```
+  It should print `name = something`. DHCP servers that register their leases in DNS create these records for you (Technitium does it when the DHCP scope has a domain name).
+
+**Tested on:** Flint 4 (GL-BE14000), firmware 4.11.0 beta 7. Other models on OpenWrt 25 firmware should work, but are untested: reports are welcome.
+
+## Install
+
+1. Download `reversesync-*.apk` from the [latest release](../../releases/latest).
+2. Copy it to the router (`-O`: the router's SSH server has no SFTP):
+   ```sh
+   scp -O reversesync-*.apk root@192.168.1.1:/tmp/
+   ```
+3. On the router:
+   ```sh
+   apk add --allow-untrusted /tmp/reversesync-*.apk
+   ```
+   `--allow-untrusted` is needed because the package is not signed with a key the router knows. The admin panel restarts during the install (2-3 seconds) to load the new page.
+
+## Set up
+
+1. Open **Applications → ReverseSync** in the admin panel (reload the page if the menu entry is missing).
+2. Enter the IPv4 address of your DNS server and click **Apply**.
+3. Click **Run simulation**: the table shows which devices would be renamed. Nothing is changed.
+4. If the result looks right, turn on the switch at the top right of the page.
+
+The **Log** card shows every rename and error. The page follows the admin panel's language: English, Deutsch, Español, Français, Gaeilge, Italiano, Lietuvių, Magyar, Nederlands, Polski, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文, 繁體中文.
+
+![The same page in German](docs/page-de.png)
+
+From an SSH session:
+
+```sh
+reversesync check   # dry run
+reversesync run     # one pass now
+logread -e reversesync
+```
+
+## Configuration
+
+Settings live in `/etc/config/reversesync`. The page covers the first four; the others are for special cases.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `0` | Service on or off |
+| `dns_server` | *(empty)* | IPv4 address of the DNS server queried for PTR records |
+| `interval` | `300` | Seconds between two passes (30 minimum) |
+| `strip_domain` | `1` | Keep only the short name |
+| `source` (list) | `ptr` | Name sources, in order (see below) |
+| `url`, `token`, `zone` (list) | | Technitium HTTP API, for the `reservation`, `lease` and `dns` sources |
+| `router_url` | `https://127.0.0.1` | Admin API of the router |
+| `username` | `root` | Admin account used to rename clients |
+| `password` | | Only if the service runs off the router (see Security) |
+| `verbose` | `0` | Log every pass |
+
+**Technitium DNS users** can add sources that read the Technitium HTTP API with a token: `reservation` (DHCP reservations, by MAC), `lease` (current leases, by MAC) and `dns` (A records of your zones, by IP). The first source that knows a device wins:
+
+```
+	list source 'reservation'
+	list source 'ptr'
+	option url 'http://192.168.1.2:5380'
+	option token '…'
+```
+
+## Security
+
+- The service runs as root on the router, like the admin panel.
+- It logs into the router's local admin API the same way the login page does. On the router it reads the root password hash from `/etc/shadow`: **no password is stored** in the configuration.
+- It only calls two admin API functions: `clients.get_list` and `clients.set_info` (name and icon of a client).
+- DNS lookups are plain PTR queries to the server you set. No data leaves your network.
+- The page's backend (`/usr/lib/oui-httpd/rpc/reversesync`) runs fixed commands only: no value sent by the page is passed to a shell. It is reachable only with an admin session, like every other page of the admin panel.
+
+## Firmware upgrades
+
+A firmware upgrade removes packages installed by hand, even with "Keep Settings". Your settings in `/etc/config/reversesync` are kept: reinstall the package after the upgrade.
+
+## Uninstall
+
+```sh
+apk del reversesync
+```
+
+## Coming from technitium-sync
+
+ReverseSync is the public version of `technitium-sync`. Installing it takes over the settings of `technitium-sync` and stops the old service. Then remove the old package:
+
+```sh
+apk del technitium-sync
+```
+
+## Build
+
+GitHub Actions builds the package with the OpenWrt SDK on every push, and attaches it to the release on every `v*` tag. The package is architecture independent. To build it locally with Docker:
+
+```sh
+mkdir -p out && chmod -R a+rwX reversesync out
+docker run --rm -v "$PWD/reversesync:/builder/package/reversesync" -v "$PWD/out:/builder/bin" \
+  openwrt/sdk:x86-64-25.12.6 bash -c './setup.sh && make defconfig && make package/reversesync/compile'
+find out -name 'reversesync-*.apk'
+```
+
+`sh tests/test_functions.sh` tests the name functions without OpenWrt.
+
+## Disclaimer
+
+Independent project, not affiliated with or endorsed by GL.iNet. It uses the admin panel's internal API, which may change with future firmware. Use at your own risk.
+
+## License
+
+[MIT](LICENSE)

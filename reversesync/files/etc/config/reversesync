@@ -1,0 +1,37 @@
+
+config reversesync 'main'
+	# Turn on after checking the result of "reversesync check"
+	option enabled '0'
+
+	# DNS server queried for reverse lookups (PTR), no credentials needed.
+	# Example: option dns_server '192.168.1.2'
+	option dns_server ''
+
+	# Seconds between two passes (30 minimum)
+	option interval '300'
+
+	# Name sources, in order: the first one that knows the device wins
+	#   ptr         : reverse DNS of the device's IP (any DNS server)
+	#   reservation : DHCP reservations, Technitium HTTP API (token required)
+	#   lease       : DHCP leases, Technitium HTTP API (token required)
+	#   dns         : A records, Technitium HTTP API (token required)
+	list source 'ptr'
+
+	# Technitium HTTP API, only for the reservation, lease and dns sources
+	#option url 'http://192.168.1.2:5380'
+	#option token ''
+	#list zone 'home.lan'
+
+	# Keep only the short name ("nas" instead of "nas.home.lan")
+	option strip_domain '1'
+
+	# Device names always come from the DNS server. The icon (device type)
+	# chosen in the router's admin panel is kept.
+
+	# Router API. On the router, the account logs in through /etc/shadow:
+	# no password needs to be written here.
+	option router_url 'https://127.0.0.1'
+	option username 'root'
+	#option password ''
+
+	option verbose '0'
