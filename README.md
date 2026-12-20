@@ -46,13 +46,20 @@ apk add --allow-untrusted reversesync.apk
 - These links always point to the latest release. Each release also has the same package under its versioned name (`reversesync-<version>.apk`) with `SHA256SUMS`.
 - The release is built by GitHub Actions from the tagged source; `sha256sum -c` checks that the file downloaded intact.
 - `--allow-untrusted` is needed because the package is not signed with a key the router knows.
-- The admin panel restarts during the first install (2-3 seconds) to load the new page, and during an update only when the page's backend changed.
+- The admin panel restarts during the first install (2-3 seconds) to load the new page.
 
-The same commands update an installed version.
+Then set it up: see [Set up](#set-up).
 
 ## Updates
 
-When you open the page, the router asks GitHub for the latest stable release (pre-releases are ignored). If it is newer than the installed version, the page shows it with an **Update** button: the router downloads the release, checks its SHA-256 and installs it, then the page reloads. Your settings are kept. The admin panel restarts during the update (2-3 seconds) only when the page's backend changed.
+Two ways, and your settings in `/etc/config/reversesync` are kept with both:
+
+- **From the page** (version 1.0.2 and later). When you open the page, the router asks GitHub for the latest stable release (pre-releases are ignored). If it is newer than the installed version, the page shows it with an **Update** button: the router downloads the release, checks its SHA-256 and installs it, then the page reloads.
+- **Over SSH**, with the same commands as [Install](#install). This is the way to update from 1.0.1 or earlier, which have no **Update** button.
+
+During an update, the admin panel restarts (2-3 seconds) only when the page's backend changed.
+
+After a firmware upgrade, ReverseSync reinstalls itself: see [Firmware upgrades](#firmware-upgrades).
 
 ## Set up
 
