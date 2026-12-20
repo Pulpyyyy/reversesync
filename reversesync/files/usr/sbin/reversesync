@@ -178,11 +178,14 @@ dns_alive() {
 
 # ------------------------------------------------------------ router (RPC) ---
 
-# rpc_post <json body>: answer in $WORK/rpc.json, error in RPC_ERR
+# rpc_post <json body>: answer in $WORK/rpc.json, error in RPC_ERR.
+# A second try after 5 s rides out a restart of the admin panel (nginx).
 rpc_post() {
 	RPC_ERR=''
 	if ! curl -sS -k -m 20 -H 'Content-Type: application/json' --data-binary "$1" \
-		-o "$WORK/rpc.json" "$ROUTER_URL/rpc" </dev/null 2>"$WORK/curl.err"; then
+		-o "$WORK/rpc.json" "$ROUTER_URL/rpc" </dev/null 2>"$WORK/curl.err" &&
+		! { sleep 5; curl -sS -k -m 20 -H 'Content-Type: application/json' --data-binary "$1" \
+		-o "$WORK/rpc.json" "$ROUTER_URL/rpc" </dev/null 2>"$WORK/curl.err"; }; then
 		RPC_ERR="router unreachable: $(cat "$WORK/curl.err")"
 		return 1
 	fi

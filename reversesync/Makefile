@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=reversesync
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 PKG_LICENSE:=MIT
 
 include $(INCLUDE_DIR)/package.mk
@@ -46,6 +46,7 @@ endef
 # 2. nginx keeps the RPC modules in memory. On GL firmware 4.11, "reload"
 #    does not replace the workers: only "restart" (the admin panel is gone
 #    for 2-3 seconds) loads the new version of the module.
+# 3. The service is (re)started last, once the admin API answers again.
 define Package/reversesync/postinst
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
@@ -63,10 +64,10 @@ if [ -f /etc/config/technitium-sync ] && [ -z "$$(uci -q get reversesync.main.dn
 		/etc/init.d/technitium-sync stop >/dev/null 2>&1
 		/etc/init.d/technitium-sync disable >/dev/null 2>&1
 	fi
-	/etc/init.d/reversesync restart >/dev/null 2>&1
 	echo "Settings taken over from technitium-sync: remove it with \"apk del technitium-sync\""
 fi
 /etc/init.d/nginx restart >/dev/null 2>&1
+/etc/init.d/reversesync restart >/dev/null 2>&1
 exit 0
 endef
 
