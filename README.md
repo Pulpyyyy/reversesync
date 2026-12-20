@@ -150,6 +150,8 @@ find out -name 'reversesync-*.apk'
 
 `sh tests/test_functions.sh` tests the name functions without OpenWrt; `sh tests/test_daemon.sh` checks that the service stops at once when procd stops it.
 
+The screenshots come from `docs/mock.html`: the real page, with look-alikes of the admin panel's components and fictional devices (the commands are at the top of the file).
+
 ## Disclaimer
 
 Independent project, not affiliated with or endorsed by GL.iNet. It uses the admin panel's internal API, which may change with future firmware. Use at your own risk.

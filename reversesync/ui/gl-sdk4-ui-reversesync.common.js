@@ -48,8 +48,6 @@ module.exports = (function () {
 			need_dns: "Enter the IPv4 address of your DNS server and apply, then run a simulation before turning the service on.",
 			advanced: "Advanced",
 			apply_renames: "Apply renames ({n})",
-			minutes: "{n} min",
-			every: "Interval between passes",
 			apply: "Apply",
 			simulation: "Simulation",
 			sim_desc: "Shows the devices that would be renamed, without changing anything.",
@@ -99,8 +97,6 @@ module.exports = (function () {
 			need_dns: "Saisissez l'adresse IPv4 de votre serveur DNS et appliquez, puis lancez une simulation avant d'activer le service.",
 			advanced: "Avancé",
 			apply_renames: "Appliquer les renommages ({n})",
-			minutes: "{n} min",
-			every: "Intervalle entre deux passages",
 			apply: "Appliquer",
 			simulation: "Simulation",
 			sim_desc: "Montre les appareils qui seraient renommés, sans rien modifier.",
@@ -150,8 +146,6 @@ module.exports = (function () {
 			need_dns: "Geben Sie die IPv4-Adresse Ihres DNS-Servers ein und übernehmen Sie sie. Starten Sie dann eine Simulation, bevor Sie den Dienst einschalten.",
 			advanced: "Erweitert",
 			apply_renames: "Umbenennungen anwenden ({n})",
-			minutes: "{n} Min.",
-			every: "Abstand zwischen zwei Durchläufen",
 			apply: "Übernehmen",
 			simulation: "Simulation",
 			sim_desc: "Zeigt die Geräte, die umbenannt würden, ohne etwas zu ändern.",
@@ -201,8 +195,6 @@ module.exports = (function () {
 			need_dns: "Introduzca la dirección IPv4 de su servidor DNS y aplique; luego inicie una simulación antes de activar el servicio.",
 			advanced: "Avanzado",
 			apply_renames: "Aplicar los cambios de nombre ({n})",
-			minutes: "{n} min",
-			every: "Intervalo entre pasadas",
 			apply: "Aplicar",
 			simulation: "Simulación",
 			sim_desc: "Muestra los dispositivos que se renombrarían, sin cambiar nada.",
@@ -252,8 +244,6 @@ module.exports = (function () {
 			need_dns: "Inserisci l'indirizzo IPv4 del tuo server DNS e applica, poi avvia una simulazione prima di attivare il servizio.",
 			advanced: "Avanzate",
 			apply_renames: "Applica le ridenominazioni ({n})",
-			minutes: "{n} min",
-			every: "Intervallo tra due passaggi",
 			apply: "Applica",
 			simulation: "Simulazione",
 			sim_desc: "Mostra i dispositivi che verrebbero rinominati, senza modificare nulla.",
@@ -303,8 +293,6 @@ module.exports = (function () {
 			need_dns: "Voer het IPv4-adres van je DNS-server in en pas toe. Start daarna een simulatie voordat je de dienst inschakelt.",
 			advanced: "Geavanceerd",
 			apply_renames: "Hernoemingen toepassen ({n})",
-			minutes: "{n} min",
-			every: "Interval tussen twee rondes",
 			apply: "Toepassen",
 			simulation: "Simulatie",
 			sim_desc: "Toont de apparaten die hernoemd zouden worden, zonder iets te wijzigen.",
@@ -354,8 +342,6 @@ module.exports = (function () {
 			need_dns: "Wpisz adres IPv4 serwera DNS i zastosuj, a następnie uruchom symulację przed włączeniem usługi.",
 			advanced: "Zaawansowane",
 			apply_renames: "Zastosuj te zmiany nazw ({n})",
-			minutes: "{n} min",
-			every: "Odstęp między przebiegami",
 			apply: "Zastosuj",
 			simulation: "Symulacja",
 			sim_desc: "Pokazuje urządzenia, których nazwy zostałyby zmienione, bez wprowadzania zmian.",
@@ -405,8 +391,6 @@ module.exports = (function () {
 			need_dns: "Adja meg a DNS-kiszolgáló IPv4-címét, alkalmazza, majd futtasson szimulációt a szolgáltatás bekapcsolása előtt.",
 			advanced: "Speciális",
 			apply_renames: "Átnevezések alkalmazása ({n})",
-			minutes: "{n} perc",
-			every: "Két futás közötti időköz",
 			apply: "Alkalmaz",
 			simulation: "Szimuláció",
 			sim_desc: "Megmutatja az átnevezendő eszközöket, anélkül hogy bármit módosítana.",
@@ -456,8 +440,6 @@ module.exports = (function () {
 			need_dns: "Įveskite DNS serverio IPv4 adresą ir pritaikykite, tada prieš įjungdami paslaugą paleiskite modeliavimą.",
 			advanced: "Išplėstiniai",
 			apply_renames: "Taikyti šiuos pervadinimus ({n})",
-			minutes: "{n} min.",
-			every: "Intervalas tarp praėjimų",
 			apply: "Taikyti",
 			simulation: "Modeliavimas",
 			sim_desc: "Rodo įrenginius, kurie būtų pervadinti, nieko nekeičiant.",
@@ -507,8 +489,6 @@ module.exports = (function () {
 			need_dns: "Iontráil seoladh IPv4 do fhreastalaí DNS agus cuir i bhfeidhm é, ansin rith ionsamhlú sula gcasann tú an tseirbhís air.",
 			advanced: "Ardleibhéal",
 			apply_renames: "Cuir na hathainmnithe i bhfeidhm ({n})",
-			minutes: "{n} nóim.",
-			every: "Eatramh idir dhá phas",
 			apply: "Cuir i bhfeidhm",
 			simulation: "Ionsamhlú",
 			sim_desc: "Taispeánann sé na gléasanna a d'athainmneofaí, gan aon rud a athrú.",
@@ -558,8 +538,6 @@ module.exports = (function () {
 			need_dns: "Введите IPv4-адрес вашего DNS-сервера и примените, затем запустите симуляцию перед включением службы.",
 			advanced: "Дополнительно",
 			apply_renames: "Применить переименования ({n})",
-			minutes: "{n} мин",
-			every: "Интервал между проходами",
 			apply: "Применить",
 			simulation: "Симуляция",
 			sim_desc: "Показывает устройства, которые будут переименованы, ничего не изменяя.",
@@ -609,8 +587,6 @@ module.exports = (function () {
 			need_dns: "Введіть IPv4-адресу вашого DNS-сервера й застосуйте, потім запустіть симуляцію перед увімкненням служби.",
 			advanced: "Додатково",
 			apply_renames: "Застосувати перейменування ({n})",
-			minutes: "{n} хв",
-			every: "Інтервал між проходами",
 			apply: "Застосувати",
 			simulation: "Симуляція",
 			sim_desc: "Показує пристрої, які буде перейменовано, нічого не змінюючи.",
@@ -660,8 +636,6 @@ module.exports = (function () {
 			need_dns: "DNS sunucunuzun IPv4 adresini girip uygulayın, ardından hizmeti açmadan önce bir simülasyon çalıştırın.",
 			advanced: "Gelişmiş",
 			apply_renames: "Yeniden adlandırmaları uygula ({n})",
-			minutes: "{n} dk",
-			every: "İki geçiş arasındaki süre",
 			apply: "Uygula",
 			simulation: "Simülasyon",
 			sim_desc: "Hiçbir şeyi değiştirmeden yeniden adlandırılacak cihazları gösterir.",
@@ -711,8 +685,6 @@ module.exports = (function () {
 			need_dns: "DNS サーバーの IPv4 アドレスを入力して適用し、サービスを有効にする前にシミュレーションを実行してください。",
 			advanced: "詳細設定",
 			apply_renames: "名前の変更を適用（{n} 件）",
-			minutes: "{n} 分",
-			every: "実行間隔",
 			apply: "適用",
 			simulation: "シミュレーション",
 			sim_desc: "何も変更せずに、名前が変更されるデバイスを表示します。",
@@ -762,8 +734,6 @@ module.exports = (function () {
 			need_dns: "DNS 서버의 IPv4 주소를 입력하고 적용한 다음, 서비스를 켜기 전에 시뮬레이션을 실행하세요.",
 			advanced: "고급",
 			apply_renames: "이름 변경 적용({n}개)",
-			minutes: "{n}분",
-			every: "실행 간격",
 			apply: "적용",
 			simulation: "시뮬레이션",
 			sim_desc: "아무것도 변경하지 않고 이름이 바뀔 장치를 보여 줍니다.",
@@ -813,8 +783,6 @@ module.exports = (function () {
 			need_dns: "请输入 DNS 服务器的 IPv4 地址并应用，然后在启用服务前运行一次模拟。",
 			advanced: "高级",
 			apply_renames: "应用重命名（{n} 项）",
-			minutes: "{n} 分钟",
-			every: "运行间隔",
 			apply: "应用",
 			simulation: "模拟",
 			sim_desc: "显示将被重命名的设备，不做任何更改。",
@@ -864,8 +832,6 @@ module.exports = (function () {
 			need_dns: "請輸入 DNS 伺服器的 IPv4 位址並套用，然後在啟用服務前執行一次模擬。",
 			advanced: "進階",
 			apply_renames: "套用重新命名（{n} 項）",
-			minutes: "{n} 分鐘",
-			every: "執行間隔",
 			apply: "套用",
 			simulation: "模擬",
 			sim_desc: "顯示將被重新命名的裝置，不做任何變更。",
@@ -908,7 +874,7 @@ module.exports = (function () {
 		line: { marginTop: "6px" },
 		error: { marginTop: "6px", color: "var(--error, #f56c6c)" },
 		toggle: {
-			display: "inline-block", marginTop: "4px", cursor: "pointer", userSelect: "none",
+			display: "inline-block", margin: "0 0 12px", cursor: "pointer", userSelect: "none",
 			color: "var(--primary, #409eff)"
 		},
 		update: {
@@ -936,8 +902,6 @@ module.exports = (function () {
 	}
 	var GREEN = "var(--success, #00b578)", RED = "var(--error, #f56c6c)", GREY = "var(--text-weak, #999)";
 
-	// Choices for the interval (seconds); another value set by hand is kept
-	var INTERVALS = [60, 300, 900, 1800, 3600];
 	// Line of "logread": "Sat Dec 19 08:10:02 2026 user.notice reversesync: text"
 	var LOGLINE = /^\w{3} (\w{3}) +(\d+) (\d\d:\d\d):\d\d \d{4} [\w.]+ reversesync(?:\[\d+\])?: (.*)$/;
 	var STATUS_ERRORS = { dns: "err_st_dns", source: "err_st_source", router: "err_st_router" };
@@ -1218,20 +1182,13 @@ module.exports = (function () {
 					on: { change: function (v) { vm.form[key] = v; } }
 				});
 			}
-			// List of intervals; a plain field if the panel has no el-select
+			// Seconds, digits only (the router checks the 30 s minimum)
 			function intervalInput() {
-				var comps = vm.$options.components || {};
-				if (!comps.ElSelect && !comps["el-select"]) return input("interval", "300");
-				var values = INTERVALS.slice(), cur = Number(vm.form.interval);
-				if (cur && values.indexOf(cur) < 0) values.push(cur);
-				values.sort(function (a, b) { return a - b; });
-				return h("el-select", {
-					props: { value: String(vm.form.interval) },
-					on: { input: function (v) { vm.form.interval = v; }, change: function (v) { vm.form.interval = v; } }
-				}, values.map(function (n) {
-					var label = n % 60 === 0 ? tr("minutes", { n: n / 60 }) : n + " s";
-					return h("el-option", { attrs: { value: String(n), label: label } });
-				}));
+				return h("el-input", {
+					props: { value: vm.form.interval },
+					attrs: { placeholder: "300", inputmode: "numeric", maxlength: 6 },
+					on: { input: function (v) { vm.form.interval = String(v).replace(/\D/g, ""); } }
+				});
 			}
 
 			// ---- Update available
@@ -1274,7 +1231,7 @@ module.exports = (function () {
 			];
 			if (vm.advanced) {
 				form.push(h("div", { style: css.row }, [
-					field(tr("every"), intervalInput()),
+					field(tr("interval"), intervalInput()),
 					field(tr("persist"), switcher("persist"), tr("persist_desc"))
 				]));
 			}
