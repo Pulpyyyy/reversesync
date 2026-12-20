@@ -29,7 +29,8 @@ config reversesync 'main'
 	# chosen in the router's admin panel is kept.
 
 	# Router API. On the router, the account logs in through /etc/shadow:
-	# no password needs to be written here.
+	# no password needs to be written here. The router's self-signed HTTPS
+	# certificate is not checked: keep this on the router itself.
 	option router_url 'https://127.0.0.1'
 	option username 'root'
 	#option password ''

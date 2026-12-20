@@ -22,6 +22,7 @@ STRIP=1
 check mac        "$(norm_mac 'AA-BB-CC-0D-EE-F1')" "aa:bb:cc:0d:ee:f1"
 check short      "$(clean_name 'nas.home.lan')" "nas"
 check cleaned    "$(clean_name 'TV, "living"\x')" "TV livingx"
+check markup     "$(clean_name "<img src=x onerror='a&b'>\`id\`")" "img src=x onerror=abid"
 check 32chars    "$(clean_name 'a-name-that-is-much-too-long-for-the-router')" "a-name-that-is-much-too-long-for"
 check ptr        "$(ptr_lookup 192.168.1.20)" "nas.home.lan"
 check ptr_none   "$(ptr_lookup 192.168.1.50)" ""

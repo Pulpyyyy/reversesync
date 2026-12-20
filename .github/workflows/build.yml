@@ -7,14 +7,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Read-only by default; only the release job may write, and only on a tag.
 permissions:
   contents: read
 
+# Third-party code is pinned: actions by commit, the SDK image by digest.
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: shellcheck
         run: shellcheck -s sh -e SC3043,SC1091 reversesync/files/usr/sbin/reversesync reversesync/files/etc/init.d/reversesync tests/test_functions.sh
       - name: Name functions
@@ -25,10 +29,10 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # The package is noarch (PKGARCH:=all): any OpenWrt 25 SDK builds it.
       - name: Build the apk with the OpenWrt SDK
         run: |
@@ -37,16 +41,30 @@ jobs:
           docker run --rm \
             -v "$PWD/reversesync:/builder/package/reversesync" \
             -v "$PWD/out:/builder/bin" \
-            openwrt/sdk:x86-64-25.12.6 bash -c \
-            './setup.sh && make defconfig && make package/reversesync/compile V=s'
+            openwrt/sdk:x86-64-25.12.6@sha256:a17d6436f7add9207513b6edd0370f5a1aeeceeedf3c9080de8909112892f261 \
+            bash -c './setup.sh && make defconfig && make package/reversesync/compile V=s'
           find out -name 'reversesync-*.apk' -exec cp {} . \;
-          ls -l reversesync-*.apk
-      - uses: actions/upload-artifact@v7
+          sha256sum reversesync-*.apk | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reversesync-apk
-          path: reversesync-*.apk
+          path: |
+            reversesync-*.apk
+            SHA256SUMS
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: reversesync-apk
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" reversesync-*.apk --title "ReverseSync $GITHUB_REF_NAME" --generate-notes
+        run: |
+          gh release create "$GITHUB_REF_NAME" reversesync-*.apk SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --title "ReverseSync $GITHUB_REF_NAME" --generate-notes

@@ -33,7 +33,7 @@ Names are cleaned up for the admin panel: domain removed (`nas` rather than `nas
 
 ## Install
 
-1. Download `reversesync-*.apk` from the [latest release](../../releases/latest).
+1. Download `reversesync-*.apk` from the [latest release](../../releases/latest). The release is built by GitHub Actions from the tagged source; `SHA256SUMS` lets you check the file (`sha256sum -c SHA256SUMS`).
 2. Copy it to the router (`-O`: the router's SSH server has no SFTP):
    ```sh
    scp -O reversesync-*.apk root@192.168.1.1:/tmp/
@@ -94,7 +94,9 @@ Settings live in `/etc/config/reversesync`. The page covers the first four; the 
 - The service runs as root on the router, like the admin panel.
 - It logs into the router's local admin API the same way the login page does. On the router it reads the root password hash from `/etc/shadow`: **no password is stored** in the configuration.
 - It only calls two admin API functions: `clients.get_list` and `clients.set_info` (name and icon of a client).
+- Any device on the LAN can choose its own DHCP host name, which your DNS server may publish. Names are therefore filtered before they reach the admin panel: control characters, quotes, backticks, commas, backslashes, `&`, `<` and `>` are removed, and the length is capped at 32.
 - DNS lookups are plain PTR queries to the server you set. No data leaves your network.
+- The router's self-signed HTTPS certificate is not checked: keep `router_url` on the router itself (`127.0.0.1`).
 - The page's backend (`/usr/lib/oui-httpd/rpc/reversesync`) runs fixed commands only: no value sent by the page is passed to a shell. It is reachable only with an admin session, like every other page of the admin panel.
 
 ## Firmware upgrades

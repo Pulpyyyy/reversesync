@@ -82,10 +82,12 @@ lookup() {
 }
 
 # A name the GL admin panel accepts: 32 characters at most, no , nor ".
+# Any device can pick its own DHCP host name, which the DNS server may then
+# publish: control characters and " & ' , < > \ ` are removed as well.
 clean_name() {
 	local n="$1"
 	[ "$STRIP" = 1 ] && n=${n%%.*}
-	printf '%s' "$n" | tr -d '",\\\000-\037' | cut -c1-32
+	printf '%s' "$n" | tr -d '\000-\037\042\046\047\054\074\076\134\140' | cut -c1-32
 }
 
 # ------------------------------------------- Technitium HTTP API (optional) ---
