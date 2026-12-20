@@ -14,7 +14,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: shellcheck
         run: shellcheck -s sh -e SC3043,SC1091 reversesync/files/usr/sbin/reversesync reversesync/files/etc/init.d/reversesync tests/test_functions.sh
       - name: Name functions
@@ -28,7 +28,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The package is noarch (PKGARCH:=all): any OpenWrt 25 SDK builds it.
       - name: Build the apk with the OpenWrt SDK
         run: |
@@ -41,7 +41,7 @@ jobs:
             './setup.sh && make defconfig && make package/reversesync/compile V=s'
           find out -name 'reversesync-*.apk' -exec cp {} . \;
           ls -l reversesync-*.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: reversesync-apk
           path: reversesync-*.apk
